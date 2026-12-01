@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lenfadenopatiler Öğretim Atlası</title>
+<meta name="description" content="Lenfadenopatiler: güncel literatüre göre etkileşimli öğretim sayfası. Prof. Dr. Yaşar Sertbaş.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday teaching: clinical, calm, dense but readable
+   IDEA an anatomy atlas plate: the lymph route drawn as a working mechanism, sections like plates
+   PICTURE live fluid-budget ribbon (filtration -> lymph -> node/duct -> blood) driven by model + sliders, edema shown in red
+   COLOUR deep petrol ground band, lymph green, blood red, vein blue; white paper in light, petrol night in dark
+   TYPE Source Serif 4 headings + Source Sans 3 text
+   LAYOUT laptop: title band then full-width ribbon with controls beside; phone: title, ribbon, controls stacked */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1c21);--paper:light-dark(#f3f7f6,#16272d);--paper2:light-dark(#e6efed,#1d3239);
+--ink:light-dark(#1b2a33,#e6eef0);--mute:light-dark(#53656c,#a7b9be);--line:light-dark(#d3dfdf,#2c4249);
+--petrol:#0e4d5c;--teal:light-dark(#0e7c7b,#4cc2bf);--lymph:light-dark(#5f8f1d,#9fcc4e);--lymphF:#7fa832;
+--red:light-dark(#c0392b,#ff7b6e);--redF:#c8414e;--blue:light-dark(#3d5a80,#8fb0dc);--amber:light-dark(#b86e00,#f0b456);
+--ok:light-dark(#e3f0d3,#24381a);--warn:light-dark(#fbebd5,#3d2f17);--bad:light-dark(#f8e0df,#3f1f22);--info:light-dark(#dcefee,#173b3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",Calibri,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Cambria,Georgia,serif;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:6px}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 10px}
+a{color:var(--teal)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.band.alt{background:var(--paper)}
+.hero{background:#0e4d5c;color:#eef6f5;padding:clamp(24px,3.5vw,44px) max(4vw,16px) 28px}
+.hero .lede{max-width:68ch;color:#cfe3e1;font-size:18px}
+.hero .by{color:#b9d98a;font-weight:600;margin-bottom:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;margin-top:18px}
+.kpi{background:#13606f;border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font:700 clamp(26px,3vw,34px)/1.1 "Source Serif 4",Cambria,serif;color:#fff;white-space:nowrap}
+.kpi span{font-size:14px;color:#d4e7e5}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,16px)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:8px 12px;border-radius:999px;background:var(--paper)}
+nav.scroll a:hover{background:var(--paper2)}
+.sub{color:var(--mute);max-width:75ch;margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.band.alt .panel{background:var(--bg)}
+.card{background:var(--paper);border-radius:12px;padding:14px 16px}
+.band.alt .card{background:var(--bg);border:1px solid var(--line)}
+.card h3{font-size:18px}
+.card ul,.panel ul{margin:6px 0 0;padding-left:20px}
+.card li,.panel li{margin-bottom:4px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--info);color:var(--ink);white-space:nowrap}
+#keyL .tag{white-space:normal}
+.tag.ok{background:var(--ok)}.tag.warn{background:var(--warn)}.tag.bad{background:var(--bad)}
+.new{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--teal);border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+.note{border-radius:10px;padding:12px 14px;background:var(--info);margin-top:12px}
+.note.bad{background:var(--bad)}.note.ok{background:var(--ok)}.note.warn{background:var(--warn)}
+.fig{position:relative;min-height:380px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Source Sans 3",Calibri,Arial,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ctrl label{display:block;font-weight:600;margin:12px 0 4px}
+.ctrl label.check{display:flex;margin:0 0 8px;font-weight:400}
+.ctrl output{float:right;font-weight:700;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--teal);height:32px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,.btn{font:600 16px "Source Sans 3",Calibri,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:hover{background:var(--paper2)}
+button[aria-pressed=true]{background:var(--petrol);color:#fff;border-color:var(--petrol)}
+button.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.num{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid var(--mute);background:var(--bg);color:var(--ink)}
+.big{font:700 clamp(30px,4vw,44px)/1.05 "Source Serif 4",Cambria,serif;white-space:nowrap}
+.meter{height:14px;border-radius:999px;background:var(--paper2);overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%;border-radius:999px;transition:width .3s}
+.rows .r{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:8px 0}
+.rows .bar{height:22px;border-radius:6px;background:var(--paper2);overflow:hidden}
+.rows .bar i{display:block;height:100%}
+.rows .v{text-align:right;font-weight:700;white-space:nowrap}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.chain span{background:var(--paper2);border-radius:8px;padding:4px 10px;font-weight:600;font-size:15px}
+.chain em{color:var(--teal);font-style:normal;font-weight:700}
+.scrollx{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:var(--petrol);color:#fff;font-weight:600}
+tbody tr:nth-child(even){background:var(--paper)}
+.station-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}
+.map{background:var(--paper);border-radius:14px;padding:10px}
+.map svg{width:100%;height:auto;display:block;max-height:460px}
+.hot{cursor:pointer}
+.hot circle.dot{stroke:var(--bg);stroke-width:3}
+.hot.on circle.dot{stroke:var(--ink)}
+.hot text{font-size:13px;font-weight:700;fill:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{min-height:38px;padding:4px 10px;font-size:14px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--paper);margin-bottom:8px;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px;accent-color:var(--teal);flex:none}
+.flow{display:grid;gap:12px}
+.step{border:2px solid var(--teal);border-radius:14px;padding:16px}
+.step.end{border-color:var(--lymph);background:var(--ok)}
+.step.end.bad{border-color:var(--red);background:var(--bad)}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--mute)}
+.crumbs span::after{content:" →"}
+.crumbs span:last-child::after{content:""}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+input[type=search]{font:16px "Source Sans 3",sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--mute);background:var(--bg);color:var(--ink);flex:1 1 240px}
+.dcard{display:flex;flex-direction:column;gap:6px}
+.dcard .head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.dcard .pearl{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px;margin-top:auto}
+.quiz{max-width:860px}
+.qhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.qtext{font:600 21px/1.35 "Source Serif 4",Cambria,serif;margin:10px 0 14px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;margin-bottom:8px;padding:12px 14px;background:var(--paper)}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:15px}
+.opt.right{background:var(--ok);border-color:var(--lymph)}
+.opt.wrong{background:var(--bad);border-color:var(--red)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.dots button{min-height:36px;min-width:36px;padding:0 6px;font-size:14px}
+.dots button.r{border-color:var(--lymph);border-width:2px}
+.dots button.w{border-color:var(--red);border-width:2px}
+.qnav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+.result{font-size:20px}
+footer{background:#0e4d5c;color:#cfe3e1;padding:26px max(4vw,16px);font-size:15px}
+footer a{color:#b9d98a}
+.refs li{margin-bottom:6px;font-size:15px}
+.figrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start}
+.figbox{position:relative}
+.zone{cursor:pointer}
+.zone:hover{opacity:.82}
+.tip{position:absolute;transform:translate(-50%,calc(-100% - 14px));background:#0e4d5c;color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.35;max-width:min(240px,70%);box-shadow:0 4px 14px rgb(0 0 0/.18);pointer-events:none;z-index:2}
+.tip b{display:block;color:#b9d98a;font-size:14px;margin-bottom:2px}
+.tip::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#0e4d5c}
+.tip.below{transform:translate(-50%,14px)}
+.tip.below::after{bottom:auto;top:-7px;border-top:0;border:7px solid transparent;border-bottom-color:#0e4d5c}
+.figrow svg{width:100%;height:auto;display:block}
+.legend{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.legend.cols{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));margin-top:10px}
+.legend button{width:100%;text-align:left;min-height:34px;padding:3px 8px;font-size:14px;display:flex;gap:8px;align-items:center;background:var(--bg)}
+.legend button[aria-pressed=true]{background:var(--petrol);color:#fff;border-color:var(--petrol)}
+.legend button i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--petrol);color:#fff;font:700 13px/24px "Source Sans 3",sans-serif;font-style:normal;text-align:center}
+.legend button[aria-pressed=true] i{background:#e59a2f}
+.mk{cursor:pointer}
+.mk circle{fill:#0e4d5c;stroke:#fff;stroke-width:2}
+.mk text{fill:#fff;font-size:12px;font-weight:700;stroke:none}
+.mk.on circle{fill:#e59a2f}
+.ans h4{font:700 16px "Source Sans 3",sans-serif;margin:10px 0 2px}
+.ans p{margin:0 0 6px}
+@media(max-width:600px){.figrow{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.grid2,.station-wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:16px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-weight:700;color:var(--mute);font-size:13px}.rows .r{grid-template-columns:minmax(0,1fr) 4em}.rows .r .bar{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <p class="by">Prof. Dr. Yaşar Sertbaş · İç Hastalıkları</p>
+  <h1>Lenfadenopatiler</h1>
+  <p class="lede">Lenf oluşumundan biyopsi kararına kadar, güncel literatüre göre etkileşimli bir öğretim atlası. Kaydırıcıları oynatın, haritada istasyon seçin, olgu algoritmasında ilerleyin, biyopsi skorunu hesaplayın ve sondaki 20 soruluk sınavla kendinizi deneyin.</p>
+  <div class="kpis">
+   <div class="kpi"><b>~600</b><span>erişkinde lenf nodu; yaklaşık 1/3'ü baş-boyunda</span></div>
+   <div class="kpi"><b>~8 L/gün</b><span>afferent lenf; yarısı nodda, yarısı duktuslarla kana döner</span></div>
+   <div class="kpi"><b>%1,1</b><span>birinci basamakta açıklanamayan LAP'de malignite (≥40 yaş ~%4)</span></div>
+   <div class="kpi"><b>%34–50</b><span>supraklaviküler LAP'de malignite ilişkisi</span></div>
+  </div>
+ </div>
+</header>
+<nav class="scroll" aria-label="Bölümler">
+ <a href="#starling">Lenf ve ödem</a><a href="#sistem">Lenfatik sistem</a><a href="#tanim">Tanım ve risk</a><a href="#istasyon">İstasyon haritası</a><a href="#muayene">Muayene ve USG</a><a href="#katalog">Hastalık kataloğu</a><a href="#algoritma">Tanı algoritması</a><a href="#skor">Biyopsi skoru</a><a href="#degisen">Eski → güncel</a><a href="#sinav">20 soruluk sınav</a><a href="#kaynak">Kaynaklar</a>
+</nav>
+
+<section class="band" id="starling">
+ <div class="wrap">
+  <h2>Lenf nasıl oluşur, ödem neden gelişir?</h2>
+  <p class="sub">Günlük sıvı bütçesi. Güncel modelde venöz uçta geri emilim yok denecek kadar azdır; klasik modelde mavi şerit olarak görünür. Modeli değiştirin; filtrasyonu artırın veya lenfatik taşıma kapasitesini düşürün. Şerit kalınlıkları litre ile orantılıdır.</p>
+  <div class="grid2">
+   <div class="panel"><div class="fig" id="sankey" role="img" aria-label="Günlük sıvı bütçesi şeması"></div></div>
+   <div class="panel ctrl">
+    <div class="seg" role="group" aria-label="Model seçimi">
+     <button id="m-rev" aria-pressed="true">Güncel (revize Starling)</button>
+     <button id="m-cla" aria-pressed="false">Klasik öğreti</button>
+    </div>
+    <label for="f">Kapiller filtrasyon <output id="fo"></output></label>
+    <input type="range" id="f" min="4" max="30" step="0.5" value="8">
+    <label for="c">Lenfatik taşıma kapasitesi <output id="co"></output></label>
+    <input type="range" id="c" min="1" max="25" step="0.5" value="16">
+    <div style="margin-top:14px">Ödem (interstisyumda birikim)</div>
+    <div class="big" id="ed">0 L/gün</div>
+    <div class="meter"><i id="edm" style="width:0;background:var(--redF)"></i></div>
+    <p id="edtxt" class="note ok"></p>
+    <div class="seg" style="margin-top:8px">
+     <button id="p-norm">Normal</button><button id="p-ven">Venöz hipertansiyon</button><button id="p-lym">Lenfödem</button>
+    </div>
+   </div>
+  </div>
+  <div class="grid3" style="margin-top:18px">
+   <div class="card"><h3>Klasik öğreti</h3><p>Arteriyel uçta filtrasyon, venöz uçta geri emilim. Günde ~20 L filtrasyon, ~17 L geri emilim, ~3 L lenf.</p></div>
+   <div class="card"><h3>Revize Starling ilkesi <span class="new">güncel</span></h3><p>Yarı geçirgen bariyer endotel <b>glikokaliksidir</b>. Çoğu dokuda kararlı durumda venüllerde bile hafif net filtrasyon sürer; kalıcı geri emilim yok denecek kadar azdır (Levick ve Michel, 2010).</p></div>
+   <div class="card"><h3>Rakamlar nasıl uzlaşır?</h3><p>Klasik modeldeki <b>~3 L</b>, duktuslardan venöz açıya ulaşan lenftir. Güncel modelde bu kısım <b>~4 L</b>; diğer ~4 L lenf nodlarının kan kapillerlerine geçer.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="sistem">
+ <div class="wrap">
+  <h2>Lenfatik sistem ve lenfoid organlar</h2>
+  <p class="sub">Görevler, lenf akımını sağlayan pompalar ve lenf nodunun yapısı.</p>
+  <div class="grid2 figs">
+   <div class="panel">
+    <h3>Lenfatik sistemin haritası</h3>
+    <p>Nodlara, organlara, damarlara veya listeye dokunun. <span style="background:var(--info);padding:0 6px;border-radius:4px">Mavi alan</span> sağ lenfatik kanala, vücudun geri kalanı duktus torasikusa drene olur.</p>
+    <div class="figrow">
+     <div class="figbox" id="lsysBox"><svg id="lsys" viewBox="0 0 360 560" role="img" aria-label="Lenfatik sistem haritası"></svg><div class="tip" hidden></div></div>
+     <ol class="legend" id="lsysL"></ol>
+    </div>
+    <div class="note" id="lsysI"></div>
+   </div>
+   <div class="panel">
+    <h3>Lenf nodunun yapısı</h3>
+    <p>Şemadaki yapılara, numaralara veya listeye dokunun. Kesik çizgi lenfin nod içindeki yolunu gösterir: afferent damar → subkapsüler sinüs → kortikal ve medüller sinüsler → hilustan efferent damar.</p>
+    <div class="figbox" id="nodeBox"><svg id="node" viewBox="0 0 520 340" role="img" aria-label="Lenf nodu kesiti" style="width:100%;height:auto;display:block"></svg><div class="tip" hidden></div></div>
+    <ol class="legend cols" id="nodeL"></ol>
+    <div class="note" id="nodeinfo"></div>
+   </div>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+   <div class="panel">
+    <h3>Lenf akımını ne sağlar?</h3>
+    <p>Mekanizmaları açıp kapatın; tahmini akım göstergesi değişir. Merkezi bir pompa yoktur ama lenfanjionların ritmik kasılması <b>intrinsik pompa</b>dır.</p>
+    <label class="check"><input type="checkbox" id="pm1" checked><span><b>Lenfanjion kasılması</b> (intrinsik pompa, düz kas)</span></label>
+    <label class="check"><input type="checkbox" id="pm2" checked><span><b>İskelet kası pompası</b> (yürüme, egzersiz)</span></label>
+    <label class="check"><input type="checkbox" id="pm3" checked><span><b>Solunum hareketleri</b> (diyafragmatik solunum)</span></label>
+    <label class="check"><input type="checkbox" id="pm4"><span><b>Manuel lenf drenajı ve kompresyon</b></span></label>
+    <label class="check"><input type="checkbox" id="pm5" checked><span><b>Kapaklar</b> (geri kaçışı önler)</span></label>
+    <div class="meter" style="height:22px"><i id="pmeter" style="background:var(--lymphF)"></i></div>
+    <p id="ptxt" style="font-weight:600"></p>
+    <p class="note ok"><b>Fizyoterapi bağlantısı:</b> Egzersiz, diyafragmatik solunum, manuel lenf drenajı ve kompresyon lenf akımını ekstrinsik yolla artırır.</p>
+   </div>
+   <div style="display:grid;gap:14px">
+   <div class="card" style="background:var(--bg);border:1px solid var(--line)"><h3>Görevler</h3><ul><li><b>Sıvı dengesi:</b> filtratın ve plazma proteinlerinin dolaşıma dönüşü</li><li><b>Yağ emilimi:</b> şilomikronlar, lakteal → sisterna şili</li><li><b>Bağışıklık:</b> antijen ve antijen sunan hücrelerin nodlara taşınması</li></ul></div>
+   <div class="card" style="background:var(--bg);border:1px solid var(--line)"><h3>Lenfin yolu</h3><div class="chain"><span>Lenfatik kapiller</span><em>→</em><span>Toplayıcı damarlar</span><em>→</em><span>Lenf nodu</span><em>→</em><span>Trunkus</span><em>→</em><span>Duktus torasikus / sağ lenfatik kanal</span><em>→</em><span>Venöz açı</span></div><p style="margin-top:8px">Sisterna şili (L1–L2) alt ekstremite ve bağırsak lenfini toplar.</p></div>
+   <div class="card" style="background:var(--bg);border:1px solid var(--line)"><h3>Beyinde lenfatik var mı? <span class="new">2015</span></h3><p>Beyin parankiminde lenf nodu yoktur, ancak dura sinüsleri boyunca <b>meningeal lenfatik damarlar</b> gösterildi; BOS ve immün hücreleri derin servikal nodlara drene ederler. Plasentada lenf nodu bulunmaz.</p></div>
+   </div>
+  </div>
+  <div class="seg" role="tablist" style="margin:22px 0 10px" aria-label="Lenfoid organlar">
+   <button data-o="all" aria-pressed="true">Tümü</button><button data-o="p" aria-pressed="false">Primer</button><button data-o="s" aria-pressed="false">Sekonder</button>
+  </div>
+  <div class="grid3" id="organs" style="grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr))"></div>
+ </div>
+</section>
+
+<section class="band" id="tanim">
+ <div class="wrap">
+  <h2>Ne zaman anormal, kimde risk yüksek?</h2>
+  <p class="sub">Lenfadenopati (LAP): boyutu (genellikle &gt;1 cm) veya kıvamı anormal lenf nodu. Lokalize LAP tek veya komşu bölgelerde (~3/4), jeneralize LAP iki veya daha fazla komşu olmayan bölgede (~1/4). Süre: akut &lt;2 hafta, subakut 2–6 hafta, kronik &gt;6 hafta.</p>
+  <div class="grid2">
+   <div class="panel">
+    <h3>Normal üst sınırlar</h3>
+    <div class="rows" id="sizes"></div>
+    <p class="note bad"><b>Supraklaviküler, popliteal ve iliak</b> nodların palpe edilmesi her boyutta anormaldir.</p>
+   </div>
+   <div class="panel">
+    <h3>Malignite riski bağlama göre değişir</h3>
+    <div class="rows" id="risk"></div>
+    <p style="font-size:15px;color:var(--mute)">Ders kitaplarındaki yüksek oranlar biyopsi yapılmış seçilmiş hastalardan gelir (Fijten ve Blijham 1988; Gaddey ve Riegel 2016).</p>
+   </div>
+  </div>
+  <div class="grid3" style="margin-top:18px">
+   <div class="card"><h3>Nod neden büyür?</h3><ul><li><b>Reaktif proliferasyon:</b> antijene yanıt, normal lenfosit/makrofaj artışı</li><li><b>İnflamatuar hücre infiltrasyonu:</b> lenfadenit</li><li><b>Neoplastik proliferasyon:</b> lenfoma, lösemi</li><li><b>Nodal infiltrasyon:</b> metastaz, metabolit yüklü makrofaj (depo hastalığı)</li></ul></div>
+   <div class="card"><h3>Çocuklarda</h3><p>4–8 yaş çocukların %90'a varan kısmında palpabl servikal nod bulunabilir. İnfantta postauriküler ve oksipital, 2 yaş üstünde servikal ve inguinal nodlar sıktır. Epitroklear ve supraklaviküler LAP hiçbir yaşta normal değildir.</p></div>
+   <div class="card"><h3>Biyopsi yapılan çocuklarda etiyoloji</h3><div class="rows" id="peds"></div><p style="font-size:15px">Malignitelerin ~2/3'ü Hodgkin lenfomadır.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="istasyon">
+ <div class="wrap">
+  <h2>Bölgesel istasyonlar: drenaj alanı nedeni gösterir</h2>
+  <p class="sub">Haritadan veya düğmelerden bir istasyon seçin.</p>
+  <div class="station-wrap">
+   <div>
+    <div class="seg"><button id="v-head" aria-pressed="true">Baş-boyun</button><button id="v-body" aria-pressed="false">Gövde ve ekstremite</button></div>
+    <div class="chips" id="stbtn"></div>
+    <div class="map">
+     <svg id="svg-head" viewBox="0 0 380 390" role="img" aria-label="Baş-boyun lenf nodu istasyonları">
+      <path d="M125 65 C125 30, 235 28, 255 72 C270 102, 268 135, 258 152 L272 178 C275 186, 265 192, 256 194 L254 218 C252 225, 245 232, 238 236 L240 250 C235 262, 210 268, 195 270 L195 312 C238 322, 290 335, 325 365 L70 365 C95 335, 118 322, 138 310 L132 238 C110 218, 102 182, 105 142 C108 106, 112 85, 125 65 Z" fill="var(--paper2)" stroke="var(--mute)" stroke-width="2"/>
+      <path d="M168 145 C154 142, 148 164, 156 184 C162 195, 174 192, 176 178" fill="none" stroke="var(--mute)" stroke-width="1.8"/>
+      <path d="M120 335 Q195 318 282 342" fill="none" stroke="var(--mute)" stroke-width="2.5" stroke-dasharray="4 3"/>
+      <g id="hotHead"></g>
+     </svg>
+     <svg id="svg-body" viewBox="0 0 380 410" role="img" aria-label="Gövde ve ekstremite lenf nodu istasyonları" style="display:none">
+      <circle cx="190" cy="46" r="26" fill="var(--paper2)" stroke="var(--mute)" stroke-width="2"/>
+      <path d="M174 72 L174 90 L118 104 L88 188 L106 196 L132 132 L136 226 L124 378 L156 378 L178 242 L202 242 L224 378 L256 378 L244 226 L248 132 L274 196 L292 188 L262 104 L206 90 L206 72 Z" fill="var(--paper2)" stroke="var(--mute)" stroke-width="2"/>
+      <g id="hotBody"></g>
+     </svg>
+    </div>
+   </div>
+   <div class="panel" aria-live="polite">
+    <span class="tag" id="st-lim"></span>
+    <h3 id="st-t" style="font-size:24px;margin-top:8px"></h3>
+    <p><b>Drenaj alanı:</b> <span id="st-d"></span></p>
+    <div class="note ok"><b>Enfeksiyöz ve benign nedenler:</b> <span id="st-b"></span></div>
+    <div class="note bad"><b>Malignite ve uyarılar:</b> <span id="st-m"></span></div>
+    <div class="note"><b>Klinik inci:</b> <span id="st-p"></span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="muayene">
+ <div class="wrap">
+  <h2>Fizik muayene ve ultrasonografi</h2>
+  <p class="sub">Boyut, kıvam, fiksasyon ve hassasiyet birlikte değerlendirilir; USG bulguları da tek tek değil birlikte yorumlanır.</p>
+  <div class="grid2">
+   <div class="panel">
+    <h3>Boyut: nod alanına göre malignite (Pangalis, n=213)</h3>
+    <div class="rows" id="pang"></div>
+    <p style="font-size:15px;color:var(--mute)">Pangalis GA ve ark. Semin Oncol 1993;20(6):570–82. İzlemde büyüme, tek ölçümden daha değerlidir.</p>
+    <div class="scrollx"><table class="stack"><thead><tr><th>Bulgu</th><th>Ne düşündürür?</th></tr></thead><tbody>
+     <tr><td data-l="Bulgu"><b>Taş sertliği</b></td><td data-l="Ne düşündürür?">Metastatik karsinom (fibrozis)</td></tr>
+     <tr><td data-l="Bulgu"><b>Sert-lastik</b></td><td data-l="Ne düşündürür?">Lenfoma, KLL</td></tr>
+     <tr><td data-l="Bulgu"><b>Yumuşak, hassas</b></td><td data-l="Ne düşündürür?">Enfeksiyon, inflamasyon; akut lösemi. Hassasiyet tek başına benign kanıtı değildir</td></tr>
+     <tr><td data-l="Bulgu"><b>Fluktuasyon</b></td><td data-l="Ne düşündürür?">Süpüratif adenit, tüberküloz</td></tr>
+     <tr><td data-l="Bulgu"><b>Fikse veya keçeleşmiş</b></td><td data-l="Ne düşündürür?">Malignite, TB, sarkoidoz, yoğun inflamasyon</td></tr>
+    </tbody></table></div>
+   </div>
+   <div class="panel">
+    <h3>USG değerlendirici</h3>
+    <div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+     <div class="ctrl"><label for="ul">Uzun eksen (mm)</label><input id="ul" type="number" min="3" max="60" value="18" style="width:100%;min-height:44px;font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid var(--mute);background:var(--bg);color:var(--ink)"></div>
+     <div class="ctrl"><label for="us">Kısa eksen (mm)</label><input id="us" type="number" min="2" max="50" value="7" style="width:100%;min-height:44px;font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid var(--mute);background:var(--bg);color:var(--ink)"></div>
+    </div>
+    <label class="check" style="margin-top:10px"><input type="checkbox" id="uh"><span>Ekojen hilus <b>kaybolmuş</b></span></label>
+    <label class="check"><input type="checkbox" id="uv"><span><b>Periferik veya mikst</b> vaskülarite (Doppler)</span></label>
+    <label class="check"><input type="checkbox" id="un"><span>Kistik nekroz, mikrokalsifikasyon veya ekstrakapsüler yayılım</span></label>
+    <div style="display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center">
+     <svg viewBox="0 0 150 100" style="width:150px;height:100px;background:#1b2a33;border-radius:10px" aria-label="Nod şeması">
+      <ellipse id="ue" cx="75" cy="50" rx="60" ry="22" fill="#5d6d72" stroke="#cfd8da" stroke-width="2"/>
+      <ellipse id="uhil" cx="75" cy="50" rx="30" ry="6" fill="#e9eef0"/>
+      <g id="uvs" stroke="#ff6b5e" stroke-width="2.5" opacity="0"><line x1="18" y1="40" x2="34" y2="46"/><line x1="132" y1="40" x2="116" y2="46"/><line x1="75" y1="18" x2="75" y2="32"/><line x1="75" y1="82" x2="75" y2="68"/></g>
+     </svg>
+     <div><div>Kısa/uzun eksen oranı</div><div class="big" id="ur">0,39</div><span class="tag ok" id="utag"></span></div>
+    </div>
+    <p id="utxt" style="margin-top:10px"></p>
+    <p style="font-size:15px;color:var(--mute)">Ölçüt: kısa/uzun &lt;0,5 oval (benign lehine), ≥0,5 yuvarlak; kısa eksen &gt;10 mm (bölgeye göre 8–12 mm). Ekojen hilus kaybı en duyarlı bulgudur (Ahuja ve Ying 2005).</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="katalog">
+ <div class="wrap">
+  <h2>Hastalık kataloğu</h2>
+  <p class="sub">Kategoriye göre süzün, anahtar kelimeyle arayın, çalıştığınız kartları işaretleyin. <span class="new">güncel</span> etiketli kartlar literatüre göre düzeltilmiş bilgiler içerir.</p>
+  <div class="filters">
+   <input type="search" id="q" placeholder="Ara: Virchow, kedi, fenitoin, granülom, IgG4…" aria-label="Katalogda ara">
+   <span class="tag" id="cnt"></span>
+  </div>
+  <div class="seg" id="cats" style="margin-bottom:14px"></div>
+  <div class="grid3" id="cards"></div>
+ </div>
+</section>
+
+<section class="band" id="algoritma">
+ <div class="wrap">
+  <h2>Açıklanamayan LAP: adım adım tanı algoritması</h2>
+  <p class="sub">Bir olguyu düşünün ve yanıtları seçin (Gaddey ve Riegel 2016'dan uyarlanmıştır). Sağda alarm bulgularını işaretleyerek biyopsi gerekçesini görün.</p>
+  <div class="grid2">
+   <div class="panel flow">
+    <div class="crumbs" id="crumbs"></div>
+    <div id="algo"></div>
+    <div><button id="algo-r">Baştan başla</button></div>
+   </div>
+   <div class="panel">
+    <h3>Alarm bulguları</h3>
+    <div id="alarms"></div>
+    <div class="note" id="verdict"></div>
+   </div>
+  </div>
+  <div class="panel" id="skor" style="margin-top:18px">
+   <h3 style="font-size:24px">Biyopsi gereksinimi skoru (Vassilakopoulos–Pangalis)</h3>
+   <p class="sub" style="margin-bottom:12px">Periferik LAP'si olan 315 hastada geliştirilip 160 hastada doğrulanan klinik tahmin kuralı. Hedef: biyopsi gerektiren hastalığı (lenfoma, karsinom, granülomatöz hastalık vb.) ayırt etmek.</p>
+   <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+    <div class="ctrl">
+     <div class="grid3" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+      <div><label for="sk-age">Yaş</label><input id="sk-age" type="number" min="0" max="110" value="45" class="num"></div>
+      <div><label for="sk-d1">En büyük nod, çap 1 (cm)</label><input id="sk-d1" type="number" min="0" max="20" step="0.1" value="2" class="num"></div>
+      <div><label for="sk-d2">Çap 2 (cm)</label><input id="sk-d2" type="number" min="0" max="20" step="0.1" value="2" class="num"></div>
+     </div>
+     <label class="check" style="margin-top:12px"><input type="checkbox" id="sk-ten"><span>Palpasyonda <b>hassasiyet</b> var</span></label>
+     <label class="check"><input type="checkbox" id="sk-pru"><span><b>Yaygın kaşıntı</b> var</span></label>
+     <label class="check"><input type="checkbox" id="sk-sup"><span><b>Supraklaviküler</b> LAP var</span></label>
+     <label class="check"><input type="checkbox" id="sk-hard" checked><span>Nod <b>sert</b> kıvamlı</span></label>
+     <div class="seg"><button id="sk-e1">Örnek: 45 yaş, sert 2×2 cm</button><button id="sk-e2">Örnek: 22 yaş, hassas 1,5×1 cm</button></div>
+    </div>
+    <div>
+     <div>Skor (Z)</div>
+     <div class="big" id="sk-z" style="font-size:clamp(44px,6vw,64px)">9</div>
+     <div class="note" id="sk-v"></div>
+     <div class="rows" id="sk-rows" style="margin-top:10px"></div>
+     <p style="font-size:15px;color:var(--mute);margin-top:8px">Z = 5×(yaş &gt;40) − 5×(hassasiyet) + 4×(boyut puanı) + 4×(kaşıntı) + 3×(supraklaviküler) + 2×(sert) − 6. Boyut puanı: &lt;1 cm² = 0; 1–3,99 cm² = 1; 4–8,99 cm² = 2; ≥9 cm² = 3. <b>Z ≥ 1 → biyopsi önerilir.</b></p>
+    </div>
+   </div>
+   <div class="note warn"><b>Sınırlılıklar:</b> Geliştirme grubunda duyarlılık %95,2, özgüllük %81,0; doğrulama grubunda %96,9 ve %91,4. Tek merkezli bir çalışmadır; yazarlar başka gruplarca doğrulanması gerektiğini belirtir. USG, B semptomları (kaşıntı dışında), süre ve laboratuvar bulgularını içermez. Eğitim amaçlıdır; klinik kararın yerini tutmaz (Vassilakopoulos ve Pangalis, Medicine 2000;79:338–47).</div>
+  </div>
+  <div class="grid3" style="margin-top:18px">
+   <div class="card"><h3>Laboratuvar</h3><ul><li>Hemogram ve <b>periferik yayma</b></li><li>ESH, CRP, LDH, ürik asit</li><li>Seroloji: EBV, CMV, <b>HIV (4. kuşak)</b>, toksoplazma, sifiliz, Brucella, Bartonella</li><li>PPD veya IGRA; ANA, RF</li><li>Akciğer grafisi</li></ul></div>
+   <div class="card"><h3>Görüntüleme</h3><ul><li><b>USG:</b> yüzeyel nodda ilk tercih; USG eşliğinde biyopsi</li><li><b>BT:</b> mediasten, batın, primer tümör</li><li><b>MR:</b> baş-boyun, pelvis; radyasyonsuz</li><li><b>PET-BT:</b> lenfomada evreleme standardı (Lugano 2014), biyopsi yeri seçimine yardım; tanı koydurmaz</li></ul></div>
+   <div class="card"><h3>Biyopsi yöntemi</h3><ul><li><b>İnce iğne:</b> metastaz, TB, nüks için yararlı; lenfoma için genellikle yetersiz</li><li><b>USG eşliğinde kalın iğne:</b> çoğu lenfomada yeterli</li><li><b>Eksizyonel:</b> lenfoma şüphesinde altın standart</li><li>Yer önceliği: supraklaviküler → servikal → aksiller → inguinal</li></ul></div>
+  </div>
+  <p class="note bad"><b>Tanı konmadan kortikosteroid verilmez:</b> lenfoma ve TB tanısını maskeler. Bakteriyel enfeksiyon bulgusu yoksa rutin antibiyotik de önerilmez.</p>
+ </div>
+</section>
+
+<section class="band alt" id="degisen">
+ <div class="wrap">
+  <h2>Eski bilgi → güncel bilgi</h2>
+  <p class="sub">Önceki ders notlarında yer alıp literatüre göre güncellenen noktalar.</p>
+  <div class="scrollx"><table class="stack"><thead><tr><th>Eski ifade</th><th>Güncel bilgi</th><th>Kaynak</th></tr></thead><tbody id="chg"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band" id="sinav">
+ <div class="wrap quiz">
+  <h2>20 soruluk çoktan seçmeli sınav</h2>
+  <p class="sub">Bir soru, bir cevap: şıkkı seçin ya da "Cevabı göster"e basın. Her cevapta açıklama, diğer şıkların neden yanlış olduğu ve akılda tutulacak nokta yer alır.</p>
+  <div class="panel">
+   <div class="qhead"><b id="qn"></b><span class="tag" id="qs"></span></div>
+   <div class="meter"><i id="qbar" style="background:var(--teal)"></i></div>
+   <div class="qtext" id="qt"></div>
+   <div id="qo"></div>
+   <div class="note" id="qf" hidden></div>
+   <div class="dots" id="qd"></div>
+   <div class="qnav"><button id="qp">Önceki</button><button id="qr">Sınavı sıfırla</button><button id="qx" class="primary">Sonraki</button></div>
+   <div class="note ok result" id="qres" hidden></div>
+  </div>
+  <details class="panel" id="key" style="margin-top:16px">
+   <summary style="font:700 20px 'Source Serif 4',Cambria,serif;cursor:pointer;min-height:44px;display:flex;align-items:center">Cevap anahtarı: 20 soru, doğru yanıtlar ve açıklamalar</summary>
+   <ol id="keyL" style="padding-left:22px;margin-top:12px"></ol>
+  </details>
+ </div>
+</section>
+
+<section class="band alt" id="kaynak">
+ <div class="wrap">
+  <h2>Kaynaklar</h2>
+  <ol class="refs">
+   <li>Gaddey HL, Riegel AM. Unexplained lymphadenopathy: evaluation and differential diagnosis. Am Fam Physician. 2016;94(11):896–903.</li>
+   <li>Fijten GH, Blijham GH. Unexplained lymphadenopathy in family practice. J Fam Pract. 1988;27(4):373–6.</li>
+   <li>Pangalis GA ve ark. Clinical approach to lymphadenopathy. Semin Oncol. 1993;20(6):570–82.</li>
+   <li>Levick JR, Michel CC. Microvascular fluid exchange and the revised Starling principle. Cardiovasc Res. 2010;87(2):198–210. doi:10.1093/cvr/cvq062</li>
+   <li>Woodcock TE, Woodcock TM. Revised Starling equation and the glycocalyx model of transvascular fluid exchange. Br J Anaesth. 2012;108(3):384–94. doi:10.1093/bja/aer515</li>
+   <li>Louveau A ve ark. Structural and functional features of central nervous system lymphatic vessels. Nature. 2015;523:337–41.</li>
+   <li>van Rhee F ve ark. International evidence-based consensus treatment guidelines for idiopathic multicentric Castleman disease. Blood. 2018;132(20):2115–24.</li>
+   <li>Cheson BD ve ark. The Lugano classification. J Clin Oncol. 2014;32:3059–68.</li>
+   <li>Crouser ED ve ark. Diagnosis and detection of sarcoidosis. ATS clinical practice guideline. Am J Respir Crit Care Med. 2020;201(8):e26–51.</li>
+   <li>Alaggio R ve ark. The 5th edition of the WHO Classification of Haematolymphoid Tumours: Lymphoid Neoplasms. Leukemia. 2022;36:1720–48.</li>
+   <li>Ahuja AT, Ying M. Sonographic evaluation of cervical lymph nodes. AJR. 2005;184(5):1691–9.</li>
+   <li>Vassilakopoulos TP, Pangalis GA. Application of a prediction rule to select which patients presenting with lymphadenopathy should undergo a lymph node biopsy. Medicine (Baltimore). 2000;79(5):338–47.</li>
+   <li>Wallace ZS ve ark. 2019 ACR/EULAR classification criteria for IgG4-related disease. Ann Rheum Dis. 2020;79:77–87.</li>
+  </ol>
+ </div>
+</section>
+<footer><div class="wrap">Prof. Dr. Yaşar Sertbaş · İç Hastalıkları · Lenfadenopatiler ders notlarından hazırlanmış eğitim materyalidir; tanı ve tedavi kararlarında klinik değerlendirmenin yerini tutmaz.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=x=>(Math.round(x*10)/10).toLocaleString('tr-TR')+' L';
+const store={get(k,d){try{const v=localStorage.getItem('lap-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('lap-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- Starling / edema ribbon ---------- */
+let model='rev';
+const fig=$('sankey');
+function budget(){
+ const f=+$('f').value,cap=+$('c').value;
+ const R=model==='cla'?Math.min(f,17):0;
+ const A=f-R, drained=Math.min(A,cap), E=A-drained;
+ const N=model==='rev'?drained/2:0, D=model==='rev'?drained/2:drained;
+ return {f,cap,R,A,N,D,E};
+}
+function rib(x1,y1,x2,y2,w,col,op){
+ const m=(x1+x2)/2;
+ return `<path d="M${x1} ${y1} C${m} ${y1},${m} ${y2},${x2} ${y2} L${x2} ${y2+w} C${m} ${y2+w},${m} ${y1+w},${x1} ${y1+w} Z" fill="${col}" fill-opacity="${op||.55}"/>`;
+}
+function drawS(){
+ const b=budget(),W=fig.clientWidth,H=fig.clientHeight;
+ const narrow=W<520, lab=narrow?96:150, top=44, gap=40;
+ const avail=H-top-50-gap*2, k=avail/Math.max(b.f,14);
+ const x0=14,x1=Math.round((W-lab)*0.42),x2=W-lab-14,nw=12;
+ let s='';
+ const lbl=(x,y,t,v,col,anchor)=>`<text x="${x}" y="${y}" font-size="${narrow?13:14}" font-weight="700" fill="${col}" text-anchor="${anchor||'start'}">${t}</text><text x="${x}" y="${y+17}" font-size="${narrow?13:14}" fill="var(--ink)" text-anchor="${anchor||'start'}">${v}</text>`;
+ // source
+ const Fh=b.f*k; s+=`<rect x="${x0}" y="${top}" width="${nw}" height="${Fh}" fill="var(--redF)"/>`;
+ s+=lbl(x0,top+Fh+18,narrow?'Filtrasyon':'Kapiller filtrasyon',fmt(b.f),'var(--red)');
+ // middle column: R and A
+ let y=top;
+ if(b.R>0){s+=rib(x0+nw,top,x1,y,b.R*k,'#3d5a80');s+=`<rect x="${x1}" y="${y}" width="${nw}" height="${b.R*k}" fill="#3d5a80"/>`;s+=lbl(x1+nw+6,y+b.R*k/2-8,narrow?'Geri emilim':'Venöz uçta geri emilim',fmt(b.R),'var(--blue)');y+=b.R*k+gap}
+ const Ay=y,Ah=b.A*k;
+ s+=rib(x0+nw,top+b.R*k,x1,Ay,Ah,'#7fa832');
+ s+=`<rect x="${x1}" y="${Ay}" width="${nw}" height="${Math.max(Ah,1)}" fill="#7fa832"/>`;
+ // right column
+ let yy=top, sy=Ay;
+ const outs=[];
+ if(b.N>0) outs.push([narrow?'Nodda kana':'Nodda kana geçer',b.N,'#0e7c7b','var(--teal)']);
+ outs.push([narrow?'Venöz açıya':'Duktus → venöz açı',b.D,'#0e4d5c','var(--ink)']);
+ if(b.E>0.01) outs.push(['Ödem',b.E,'#c8414e','var(--red)']);
+ outs.forEach(o=>{const h=o[1]*k;s+=rib(x1+nw,sy,x2,yy,h,o[2]);s+=`<rect x="${x2}" y="${yy}" width="${nw}" height="${Math.max(h,1)}" fill="${o[2]}"/>`;s+=lbl(x2+nw+6,yy+h/2-8,o[0],fmt(o[1]),o[3]);sy+=h;yy+=h+gap});
+ s+=lbl(x1-4,Ay-24,narrow?'Lenf':'Afferent lenf',fmt(b.A),'var(--lymph)');
+ fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${s}</svg>`;
+}
+function upd(){
+ const b=budget();
+ $('fo').textContent=fmt(b.f)+'/gün';$('co').textContent=fmt(b.cap)+'/gün';
+ $('ed').textContent=fmt(b.E)+'/gün';$('edm').style.width=Math.min(100,b.E/8*100)+'%';
+ const t=$('edtxt');
+ if(b.E>0.01){t.className='note bad';t.innerHTML=`<b>Lenf yükü (${fmt(b.A)}) taşıma kapasitesini (${fmt(b.cap)}) aşıyor.</b> Fazla sıvı interstisyumda birikir: ödem. ${model==='rev'?'Güncel modelde venöz uçta anlamlı geri emilim olmadığı için tek boşaltım yolu lenfatiklerdir.':'Klasik modelde ödem, geri emilimin azalması gibi anlatılır.'}`}
+ else{t.className='note ok';t.innerHTML=`<b>Denge korunuyor.</b> Lenf yükü ${fmt(b.A)}, kapasite ${fmt(b.cap)}. ${model==='rev'?'Afferent lenfin yaklaşık yarısı nodlarda kana geçer, yarısı duktuslarla venöz açıya ulaşır.':'Klasik modelde lenf nodunda kana geçen kısım hesaba katılmaz.'}`}
+ drawS();
+}
+function setModel(m){model=m;$('m-rev').setAttribute('aria-pressed',m==='rev');$('m-cla').setAttribute('aria-pressed',m==='cla');$('f').value=m==='rev'?8:20;$('c').value=m==='rev'?16:8;upd()}
+$('m-rev').onclick=()=>setModel('rev');$('m-cla').onclick=()=>setModel('cla');
+$('f').oninput=upd;$('c').oninput=upd;
+$('p-norm').onclick=()=>{$('f').value=model==='rev'?8:20;$('c').value=model==='rev'?16:8;upd()};
+$('p-ven').onclick=()=>{$('f').value=model==='rev'?20:30;$('c').value=model==='rev'?16:8;upd()};
+$('p-lym').onclick=()=>{$('f').value=model==='rev'?8:20;$('c').value=model==='rev'?4:1.5;upd()};
+const roS=new ResizeObserver(drawS);roS.observe(fig);
+
+/* ---------- pumps ---------- */
+const PW=[30,25,15,15,15];
+function pumps(){let v=0;PW.forEach((w,i)=>{if($('pm'+(i+1)).checked)v+=w});if(!$('pm5').checked)v*=0.45;$('pmeter').style.width=Math.min(100,v)+'%';
+ $('ptxt').textContent=!$('pm5').checked?'Kapaklar olmadan lenf geri kaçar; akım belirgin azalır.':v>=85?'Akım yüksek: egzersiz ve drenaj ekstrinsik pompayı güçlendiriyor.':v>=55?'Normal istirahat akımı.':'Akım düşük: hareketsizlikte lenf staz eğilimi artar.'}
+for(let i=1;i<=5;i++)$('pm'+i).onchange=pumps;
+
+/* ---------- lymphatic system map ---------- */
+const BODY='M168 88 L168 108 Q140 112 110 124 Q92 132 88 150 L72 270 Q66 330 70 382 L86 386 Q94 330 100 290 L112 200 L118 250 Q116 300 124 330 L128 360 Q130 420 136 470 L140 540 L170 540 L174 440 L178 362 L182 362 L186 440 L190 540 L220 540 L224 470 Q230 420 232 360 L236 330 Q244 300 242 250 L248 200 L260 290 Q266 330 274 386 L290 382 Q294 330 288 270 L272 150 Q268 132 250 124 Q220 112 192 108 L192 88 Z';
+const LS=[
+[1,140,100,'Servikal nodlar','Baş, yüz ve boyun lenfini toplar. Anterior servikal: farinks, larinks, tiroid; posterior servikal: saçlı deri, nazofarinks. EBV\'de simetrik posterior servikal LAP tipiktir.','Baş-boyun lenfi; EBV\'de posterior servikal.'],
+[2,128,150,'Supraklaviküler nodlar','Sağ: mediasten, akciğer, özofagus. Sol (Virchow): karın ve pelvis organları. Palpe edilmesi her boyutta anormaldir; malignite ilişkisi %34–50.','Her boyutta anormal; sol = karın, sağ = göğüs.'],
+[3,96,166,'Aksiller nodlar','Kol, göğüs duvarı ve memeyi drene eder. Üst ekstremitede lezyon yoksa meme kanseri, melanom ve lenfoma düşünülür.','Kol, göğüs duvarı ve meme.'],
+[4,64,246,'Epitroklear nodlar','Elin ulnar yüzü ve ön kolu drene eder. 0,5 cm üzeri anormaldir: el enfeksiyonu, sekonder sifiliz, lenfoma, sarkoidoz.','>0,5 cm anormal.'],
+[5,150,205,'Mediastinal nodlar','Akciğer ve mediasten lenfini toplar. Bilateral hiler LAP: sarkoidoz; mediastinal kitle: lenfoma, TB, metastaz.','Akciğer ve mediasten; sarkoidoz, lenfoma.'],
+[6,150,262,'Para-aortik ve iliak nodlar','Alt ekstremite, pelvis ve karın organlarının lenfi bu zincirden sisterna şiliye ulaşır. İliak nodun palpe edilmesi anormaldir.','Bacak ve pelvis lenfi sisterna şiliye taşınır.'],
+[7,124,336,'İnguinal nodlar','Alt ekstremite, perine, genital bölge. Erişkinde 1,5 cm\'ye kadar normal olabilir; CYBE, melanom, anorektal kanser.','Erişkinde 1,5 cm\'ye kadar normal.'],
+[8,118,446,'Popliteal nodlar','Ayak ve bacak arka-yan yüzünü drene eder. Palpe edilmesi anormaldir: ayak enfeksiyonu, ayak melanomu.','Palpe edilmesi anormal.'],
+[9,204,292,'Sisterna şili','L1–L2 düzeyinde, alt ekstremite ve bağırsak lenfinin (şilomikronlardan zengin şilöz lenf) toplandığı kese; duktus torasikusun başlangıcı.','Duktus torasikusun başlangıç kesesi (L1–L2).'],
+[10,202,236,'Duktus torasikus','Vücudun en büyük lenf damarı. Sisterna şiliden başlar, aort ile yükselir ve sol juguler–subklavyen venöz açıya açılır. Vücudun yaklaşık 3/4\'ünün lenfini taşır.','Vücudun ~3/4\'ünün lenfi sol venöz açıya.'],
+[11,146,124,'Sağ lenfatik kanal','Baş-boynun sağ yarısı, sağ kol ve göğsün sağ üst kısmının (mavi alan) lenfini sağ venöz açıya boşaltır.','Sağ üst vücut (mavi alan) lenfi.'],
+[12,224,126,'Venöz açı','İç juguler ve subklavyen venlerin birleşim yeri; lenf burada kana döner. Sol tarafta duktus torasikus, sağda sağ lenfatik kanal açılır.','Lenfin kana döndüğü yer.'],
+[13,206,170,'Timus','Primer lenfoid organ: T lenfositler burada olgunlaşır (pozitif ve negatif seçilim). Puberteden sonra involüsyon.','T lenfosit olgunlaşması.'],
+[14,250,248,'Dalak','Sekonder lenfoid organ: kanla gelen antijenlere yanıt, kapsüllü bakterilere savunma, yaşlı eritrositlerin temizlenmesi; trombositlerin ~1/3\'ü burada tutulur.','Kandaki antijenlere yanıt; trombosit deposu.'],
+[15,206,80,'Tonsiller','Waldeyer halkası; ağız ve burundan girenlere karşı ilk savunma hattı (MALT).','Waldeyer halkası; ilk savunma.'],
+[16,206,322,'Peyer plakları','İleumda lenfoid foliküller; M hücreleri antijeni alır, IgA yanıtı başlar (GALT).','İleumda IgA yanıtı (GALT).']];
+let lsSel=10;
+function tip(box,W,H,x,y,it){
+ const t=box.querySelector('.tip');
+ const lx=Math.min(82,Math.max(18,x/W*100)),ty=y/H*100;
+ t.style.left=lx+'%';t.style.top=ty+'%';
+ t.classList.toggle('below',ty<22);
+ t.innerHTML=`<b>${it[3]}</b>${it[5]}`;t.hidden=false;
+}
+function drawLS(px,py){
+ const G='#7fa832';
+ const v=(d,w,c,id)=>`<path d="${d}" fill="none" stroke="${c||G}" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round"${id?` class="zone" data-m="${id}"`:''}/>`;
+ const nd=(x,y,id)=>`<ellipse cx="${x}" cy="${y}" rx="5.5" ry="4.5" fill="#9fcc4e" stroke="#4d7a15" stroke-width="1.5" class="zone" data-m="${id}"/>`;
+ let s=`<defs><clipPath id="bc"><path d="${BODY}"/><circle cx="180" cy="58" r="32"/></clipPath></defs>`;
+ s+=`<circle cx="180" cy="58" r="32" fill="var(--paper2)" stroke="var(--mute)" stroke-width="1.5"/><path d="${BODY}" fill="var(--paper2)" stroke="var(--mute)" stroke-width="1.5"/>`;
+ s+=`<path d="M40 10 L180 10 L180 205 L116 205 L100 400 L40 400 Z" fill="#4cc2bf" fill-opacity=".22" clip-path="url(#bc)" class="zone" data-m="11"/>`;
+ s+=v('M170 92 L163 138 L112 132',4,'#3d5a80',12)+v('M190 92 L197 138 L248 132',4,'#3d5a80',12)+v('M163 138 L178 172 M197 138 L182 172 L180 210',4,'#3d5a80');
+ s+=v('M155 536 L152 440 L150 336 L166 300 L178 288',2,G,6)+v('M205 536 L208 440 L210 336 L194 300 L182 288',2,G,6);
+ s+=v('M145 536 Q140 480 146 446',2,G,8)+v('M215 536 Q220 480 214 446',2,G,8);
+ s+=v('M80 380 L100 250 L120 168 L150 146 L162 140',2,G,3)+v('M280 380 L260 250 L240 168 L210 146 L198 140',2,G,3);
+ s+=v('M158 66 L165 102 L163 136',2,G,1)+v('M202 66 L195 102 L197 136',2,G,1);
+ s+=v('M168 318 L178 292 M192 318 L182 292',1.5,G,16);
+ s+=v('M180 280 C183 240,176 205,180 175 C184 145,203 118,210 126 L199 137',5,'#4d7a15',10);
+ s+=v('M150 150 L161 140',5,'#4d7a15',11);
+ s+=`<ellipse cx="180" cy="288" rx="6" ry="12" fill="#9fcc4e" stroke="#4d7a15" stroke-width="2" class="zone" data-m="9"/>`;
+ s+=`<g class="zone" data-m="13"><ellipse cx="175" cy="172" rx="6" ry="12" fill="#e7a9c4"/><ellipse cx="185" cy="172" rx="6" ry="12" fill="#e7a9c4"/></g>`;
+ s+=`<ellipse cx="226" cy="248" rx="11" ry="18" fill="#9a4f76" transform="rotate(-20 226 248)" class="zone" data-m="14"/>`;
+ s+=`<g class="zone" data-m="15"><circle cx="175" cy="82" r="4" fill="#e58aa0"/><circle cx="185" cy="82" r="4" fill="#e58aa0"/></g>`;
+ s+=`<g class="zone" data-m="16">`+[[174,318],[184,322],[178,328],[188,315]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#b5d98d" stroke="#4d7a15"/>`).join('')+'</g>';
+ s+=[[165,100,1],[166,114,1],[195,100,1],[194,114,1],[150,146,2],[210,146,2],[118,165,3],[124,176,3],[242,165,3],[236,176,3],[100,250,4],[260,250,4],[172,216,5],[188,212,5],[172,255,6],[188,250,6],[174,270,6],[148,332,7],[156,342,7],[212,332,7],[204,342,7],[152,440,8],[208,440,8]].map(p=>nd(p[0],p[1],p[2])).join('');
+ s+=LS.map(m=>`<g class="mk${m[0]===lsSel?' on':''}" data-m="${m[0]}" tabindex="0" role="button" aria-label="${m[3]}"><circle cx="${m[1]}" cy="${m[2]}" r="${m[0]===lsSel?13:11}"/><text x="${m[1]}" y="${m[2]+4}" text-anchor="middle">${m[0]}</text></g>`).join('');
+ $('lsys').innerHTML=s;
+ $('lsysL').innerHTML=LS.map(m=>`<li><button data-l="${m[0]}" aria-pressed="${m[0]===lsSel}"><i>${m[0]}</i>${m[3]}</button></li>`).join('');
+ const it=LS.find(m=>m[0]===lsSel);$('lsysI').innerHTML=`<b>${it[0]}. ${it[3]}:</b> ${it[4]}`;
+ tip($('lsysBox'),360,560,px??it[1],py??it[2],it);
+ const pt=e=>{const r=$('lsys').getBoundingClientRect();return[(e.clientX-r.left)/r.width*360,(e.clientY-r.top)/r.height*560]};
+ document.querySelectorAll('#lsys [data-m]').forEach(g=>{g.onclick=e=>{e.stopPropagation();lsSel=+g.dataset.m;const p=pt(e);drawLS(p[0],p[1])};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();lsSel=+g.dataset.m;drawLS()}}});
+ document.querySelectorAll('#lsysL button').forEach(b=>b.onclick=()=>{lsSel=+b.dataset.l;drawLS()});
+}
+
+/* ---------- lymph node cross-section ---------- */
+const BEAN='M110 55 C210 -5, 390 15, 430 120 C405 145, 405 195, 430 220 C390 325, 210 345, 110 285 C30 240, 30 100, 110 55 Z';
+const NM=[
+[1,46,48,'Afferent lenf damarları','Lenf nodun konveks yüzünden birden çok afferent damarla girer. Damarlardaki kapaklar akımın tek yönlü olmasını sağlar.','Lenfi noda getirir; kapakçıklıdır.'],
+[2,330,22,'Kapsül','Nodu saran yoğun bağ dokusu. Hızlı büyümede kapsül gerilir ve nod ağrılı/hassas olur; tümör kapsülü aşarsa nod çevreye fikse olur.','Nodu saran bağ dokusu kılıf.'],
+[3,150,40,'Subkapsüler sinüs','Afferent lenfin ilk döküldüğü boşluk; makrofajlar ve dendritik hücreler antijenleri burada yakalar. Metastatik hücreler de ilk burada görülür.','Lenfin ilk döküldüğü boşluk; metastazlar ilk burada görülür.'],
+[4,56,214,'Trabeküller','Kapsülden içeri uzanan bağ dokusu bölmeleri; nodu kompartmanlara ayırır, boyunca kortikal sinüsler uzanır.','Kapsülden içeri uzanan bölmeler.'],
+[5,82,170,'Lenfoid folikül ve germinal merkez','Korteksteki B lenfosit bölgesi. Antijenle uyarılan sekonder foliküllerde açık renkli germinal merkez oluşur; reaktif hiperplazide foliküller büyür.','B lenfosit bölgesi; uyarılınca germinal merkez oluşur.'],
+[6,140,214,'Parakorteks','T lenfositler ve dendritik hücrelerden zengin bölge. Viral enfeksiyonlarda ve dermatopatik lenfaditte genişler.','T lenfosit ve dendritik hücre bölgesi.'],
+[7,132,128,'Yüksek endotelli venül (HEV)','Kandaki lenfositlerin nod içine girdiği özel venüller; parakortekste yer alır.','Kandaki lenfositlerin noda giriş kapısı.'],
+[8,292,128,'Medüller kordonlar','Plazma hücreleri ve makrofajlar; antikor burada salgılanır ve efferent lenfe katılır.','Plazma hücreleri: antikor üretimi.'],
+[9,300,214,'Medüller sinüsler','Kordonlar arasındaki lenf kanalları; makrofajlar lenfi son kez süzer, sonra lenf hilusa yönelir.','Makrofajların lenfi son kez süzdüğü kanallar.'],
+[10,504,170,'Hilus: efferent lenf damarı','Süzülmüş, lenfositten zengin ve daha yoğun lenf hilustan tek damarla çıkar. Afferent lenfin yaklaşık yarısı ise nodun kan kapillerlerine geçer.','Süzülmüş, lenfositten zengin lenf çıkar.'],
+[11,504,134,'Hilus: arter','Nodu besleyen arter hilustan girer; kapillerleri lenften sıvı emerek lenfi yoğunlaştırır.','Nodu besleyen kan girer.'],
+[12,504,206,'Hilus: ven','Nodun venöz dönüşü; HEV\'ler bu sisteme bağlanır.','Nodun venöz kanı çıkar.']];
+let nSel=5;
+function drawNode(px,py){
+ const C=[230,170],tf=(k,dx)=>`transform="translate(${C[0]+(dx||0)} ${C[1]}) scale(${k}) translate(${-C[0]} ${-C[1]})"`;
+ const P=(a,r)=>[C[0]+190*r*Math.cos(a*Math.PI/180),C[1]-125*r*Math.sin(a*Math.PI/180)];
+ const z=n=>` class="zone" data-n="${n}"`;
+ let s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#b86e00"/></marker><marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4d7a15"/></marker></defs>`;
+ s+=`<path d="${BEAN}" fill="#dfe9cf" stroke="#5f8f1d" stroke-width="5"${z(2)}/>`;
+ s+=`<path d="${BEAN}" ${tf(.955)} fill="#f6faef"${z(3)}/>`;
+ s+=`<path d="${BEAN}" ${tf(.92)} fill="#cfe3ae"${z(5)}/>`;
+ s+=`<path d="${BEAN}" ${tf(.7)} fill="#f3dcc2"${z(6)}/>`;
+ [125,165,200,240,95,265].forEach(a=>{const p=P(a,.96),q=P(a,.66);s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#a3bd82" stroke-width="5"${z(4)}/>`});
+ s+=`<path d="${BEAN}" ${tf(.47,48)} fill="#ecd3e7"${z(9)}/>`;
+ ['M240 130 C280 140,320 150,400 165','M235 175 C280 175,330 172,400 170','M245 215 C285 205,330 190,400 176','M262 140 C270 160,262 180,270 200','M300 150 C306 165,300 185,306 195'].forEach((d,i)=>{s+=`<path d="${d}" fill="none" stroke="${i<3?'#b07aa8':'#c99cc2'}" stroke-width="${i<3?10:7}" stroke-linecap="round"${z(8)}/>`});
+ for(let a=55;a<=305;a+=25){const p=P(a,.81);s+=`<g${z(5)}><circle cx="${p[0]}" cy="${p[1]}" r="21" fill="#9fc872"/><circle cx="${p[0]+3}" cy="${p[1]}" r="11" fill="#eef6dd"/></g>`}
+ [100,130,155,180,205,230,260].forEach(a=>{const p=P(a,.56);s+=`<ellipse cx="${p[0]}" cy="${p[1]}" rx="7" ry="5" fill="#c8414e"${z(7)}/>`});
+ [140,180,220,105,255].forEach(a=>{const o=P(a,1.28),i=P(a,1.0);s+=`<line x1="${o[0]}" y1="${o[1]}" x2="${i[0]}" y2="${i[1]}" stroke="#7fa832" stroke-width="8" stroke-linecap="round" marker-end="url(#ag)"${z(1)}/>`;const m=P(a,1.14);s+=`<circle cx="${m[0]}" cy="${m[1]}" r="3" fill="#fff" pointer-events="none"/>`});
+ s+=`<line x1="488" y1="134" x2="410" y2="150" stroke="#c8414e" stroke-width="7" stroke-linecap="round"${z(11)}/>`;
+ s+=`<line x1="405" y1="170" x2="486" y2="170" stroke="#0e7c7b" stroke-width="10" stroke-linecap="round"${z(10)}/>`;
+ s+=`<line x1="410" y1="190" x2="488" y2="206" stroke="#3d5a80" stroke-width="7" stroke-linecap="round"${z(12)}/>`;
+ s+=`<path d="M40 170 C70 150,90 110,140 80 C190 60,215 110,245 150 C285 172,350 170,470 170" fill="none" stroke="#b86e00" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#ah)" pointer-events="none"/>`;
+ s+=NM.map(m=>`<g class="mk${m[0]===nSel?' on':''}" data-n="${m[0]}" tabindex="0" role="button" aria-label="${m[3]}"><circle cx="${m[1]}" cy="${m[2]}" r="${m[0]===nSel?13:11}"/><text x="${m[1]}" y="${m[2]+4}" text-anchor="middle">${m[0]}</text></g>`).join('');
+ $('node').innerHTML=s;
+ $('nodeL').innerHTML=NM.map(m=>`<li><button data-nl="${m[0]}" aria-pressed="${m[0]===nSel}"><i>${m[0]}</i>${m[3]}</button></li>`).join('');
+ const it=NM.find(m=>m[0]===nSel);$('nodeinfo').innerHTML=`<b>${it[0]}. ${it[3]}:</b> ${it[4]}`;
+ tip($('nodeBox'),520,340,px??it[1],py??it[2],it);
+ const pt=e=>{const r=$('node').getBoundingClientRect();return[(e.clientX-r.left)/r.width*520,(e.clientY-r.top)/r.height*340]};
+ document.querySelectorAll('#node [data-n]').forEach(g=>{g.onclick=e=>{e.stopPropagation();nSel=+g.dataset.n;const p=pt(e);drawNode(p[0],p[1])};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nSel=+g.dataset.n;drawNode()}}});
+ document.querySelectorAll('#nodeL button').forEach(b=>b.onclick=()=>{nSel=+b.dataset.nl;drawNode()});
+}
+
+/* ---------- organs ---------- */
+const ORG=[['p','Kemik iliği','Tüm kan hücrelerinin ve B lenfositlerin geliştiği yer. Erişkinde aktif ilik çoğunlukla aksiyel iskelettedir: sternum, vertebra, kaburga, pelvis, kafatası, humerus/femur proksimali.'],['p','Timus','T lenfosit olgunlaşması: korteksde pozitif, medullada negatif seçilim. Timozin, timulin, timopoietin. Puberteden sonra involüsyon; DiGeorge sendromunda aplazi.'],['s','Lenf nodları','~600 nod; korteks (B), parakorteks (T), medulla (plazma hücresi). Lenfteki antijenlerin süzülmesi ve adaptif yanıtın başlaması.'],['s','Dalak','Beyaz pulpa: immün yanıt, kapsüllü bakterilere savunma. Kırmızı pulpa: yaşlı eritrositlerin temizlenmesi. Trombositlerin ~1/3\'ü dalakta tutulur. Splenektomide aşılama gerekir.'],['s','Tonsiller','Farinks çevresinde Waldeyer halkası; ağız ve burundan girenlere karşı ilk savunma.'],['s','Peyer plakları ve MALT','İleumda lenfoid foliküller; M hücreleri antijeni alır, IgA yanıtı başlar. GALT, BALT, NALT. Kronik uyarı (H. pylori) MALT lenfomasına zemin hazırlar.']];
+function organs(t){document.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===t));$('organs').innerHTML=ORG.filter(o=>t==='all'||o[0]===t).map(o=>`<div class="card"><span class="tag ${o[0]==='p'?'':'ok'}">${o[0]==='p'?'Primer':'Sekonder'}</span><h3 style="margin-top:6px">${o[1]}</h3><p>${o[2]}</p></div>`).join('')}
+document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>organs(b.dataset.o));
+
+/* ---------- rows ---------- */
+const rows=(id,arr,max,unit,col)=>{$(id).innerHTML=arr.map(a=>`<div class="r"><span>${a[0]}</span><div class="bar"><i style="width:${a[1]/max*100}%;background:${a[2]||col}"></i></div><span class="v">${a[3]||a[1]+unit}</span></div>`).join('')};
+rows('sizes',[['Çoğu bölge',1,'#0e7c7b','>1 cm'],['Epitroklear',.5,'#b86e00','>0,5 cm'],['İnguinal (erişkin)',1.5,'#7fa832','>1,5 cm'],['Supraklaviküler',.15,'#c8414e','her boyut']],1.6,'');
+rows('risk',[['Birinci basamak',1.1,'#7fa832','%1,1'],['<40 yaş',.4,'#7fa832','%0,4'],['≥40 yaş',4,'#b86e00','%4'],['Supraklaviküler',42,'#c8414e','%34–50'],['Biyopsi serileri',50,'#c8414e','%40–60']],60,'');
+rows('peds',[['Reaktif',52],['Granülomatöz',33],['Malignite',13,'#c8414e'],['Dermatopatik',3]],60,'%','#0e7c7b');
+rows('pang',[['<1 cm²',0,'#7fa832','%0'],['1–2,25 cm²',8,'#b86e00','%8'],['>2,25 cm²',38,'#c8414e','%38']],45,'%');
+
+/* ---------- stations ---------- */
+const ST={
+oksipital:['h',114,176,'Oksipital','<1 cm; infantta palpe edilebilir','','Arka saçlı deri, ense','Saçlı deri enfeksiyonu, tinea kapitis, pedikülozis, rubella; HIV\'de servikal ve aksiller nodlarla birlikte','İzole sert, büyüyen nodda lenfoma ve saçlı deri malignitesi','Bebeklerde normal olabilir.'],
+postaurikuler:['h',144,166,'Postauriküler','<1 cm','','Pariyeto-temporal saçlı deri, dış kulak','Rubella (hassas nod), saçlı deri enfeksiyonu, pedikülozis','Erişkinde ağrısız ve büyüyen nodda deri kanseri ve lenfoma','Hassas retroauriküler nod rubellanın klasik ipucudur.'],
+preaurikuler:['h',185,162,'Preauriküler','<1 cm','','Konjonktiva, kulak, temporal bölge','Viral/bakteriyel konjonktivit; kedi tırmığı hastalığında Parinaud okuloglandüler sendromu','Parotis ve temporal deri tümörü metastazı','Konjonktivit + tek taraflı preauriküler nodda kedi teması sorulmalı.'],
+submental:['h',238,264,'Submental','<1 cm','','Alt dudak, ağız tabanı, dil ucu, alt kesici dişler','Diş ve ağız enfeksiyonları, gingivostomatit','Ağız tabanı ve dudak skuamöz hücreli karsinomu','Bimanuel ağız tabanı muayenesi ile birlikte değerlendirilir.'],
+submandibular:['h',206,248,'Submandibuler','<1 cm','','Dil, dudak, yanak, diş eti, submandibuler bez','Diş enfeksiyonu, sialadenit, farenjit, kedi tırmığı hastalığı','Yaşlı, sigara içen hastada sert nod: baş-boyun kanseri','Tükürük bezi şişliği ile nodu bimanuel palpasyon ayırır.'],
+'anterior-servikal':['h',212,285,'Anterior servikal','<1 cm','ok','Farinks, larinks, tiroid','Viral ÜSYE, farenjit, EBV, CMV, toksoplazmoz; çocukta Kawasaki','Tiroid ve larinks kanseri, Hodgkin lenfoma; çocukta nöroblastom','2 yaş üstü çocukta en sık palpe edilen benign istasyon.'],
+'posterior-servikal':['h',152,246,'Posterior servikal','<1 cm','','Saçlı deri, boyun, nazofarinks','EBV (simetrik), tüberküloz, toksoplazmoz; Kikuchi (genç kadın, ateş, hassas nod)','Lenfoma, nazofarinks karsinomu','Farenjit + posterior servikal + aksiller/inguinal LAP → EBV.'],
+'derin-servikal':['h',176,220,'Derin servikal (juguler)','<1 cm','warn','Tonsil, dil kökü, nazofarinks, hipofarinks','Skrofula (M. tuberculosis): haftalar-aylar süren, az hassas, keçeleşebilen, fistül veren nod. Çocukta (1–5 yaş) atipik mikobakteri: tek taraflı, sistemik bulgusuz','Yaşlı ve sigara içicide sert nod: metastatik baş-boyun kanseri; Hodgkin','Atipik mikobakteriyel lenfaditte tedavi cerrahi eksizyondur.'],
+supraklavikuler:['h',182,316,'Supraklaviküler','Her boyutta anormal','bad','Sağ: mediasten, akciğer, özofagus. Sol (Virchow): abdomen ve pelvis organları','Granülomatöz hastalık nadiren; önce malignite dışlanır','Malignite ilişkisi %34–50; ≥40 yaşta en yüksek. Sol nodda abdominal kanser metastazı: Troisier bulgusu','Valsalva ile palpasyon kolaylaşır; biyopsi önceliğinde 1. sıradadır.'],
+aksiller:['b',244,136,'Aksiller','<1 cm','warn','Kol, göğüs duvarı, meme','Kedi tırmığı, el-kol enfeksiyonu, yakın zamanda aşı (ör. COVID-19 aşısı sonrası aynı taraf)','Üst ekstremite lezyonu yoksa meme kanseri, melanom, lenfoma','Mamografi/USG yorumlanırken aşı öyküsü sorulmalıdır.'],
+epitroklear:['b',106,166,'Epitroklear','>0,5 cm anormal','bad','El ulnar yüzü, ön kol','El enfeksiyonu, sekonder sifiliz, tularemi, sarkoidoz','Lenfoma, KLL','Palpe edilmesi hiçbir yaşta normal değildir.'],
+inguinal:['b',218,232,'İnguinal','Erişkinde <1,5 cm','ok','Alt ekstremite, perine, genital bölge, alt karın duvarı','Alt ekstremite travma ve enfeksiyonu; CYBE: genital herpes, primer sifiliz, şankroid, LGV','Melanom, anorektal ve genital kanser, lenfoma','Biyopsi önceliğinde son sıradadır: nonspesifik reaktif sonuç sıktır.'],
+popliteal:['b',144,310,'Popliteal','Palpe edilmesi anormal','bad','Ayak ve bacak arka-yan yüzü','Ayak ve bacak enfeksiyonu','Ayak melanomu','Ayak parmak araları ve topuk cildi incelenmelidir.']};
+let view='h',sel='supraklavikuler';
+function hots(){['h','b'].forEach(v=>{$(v==='h'?'hotHead':'hotBody').innerHTML=Object.entries(ST).filter(e=>e[1][0]===v||(e[0]==='supraklavikuler'&&v==='b')).map(([k,s])=>{let x=s[1],y=s[2];if(k==='supraklavikuler'&&v==='b'){x=164;y=96}const c=s[5]==='bad'?'var(--redF)':s[5]==='warn'?'#b86e00':s[5]==='ok'?'#7fa832':'#0e7c7b';return `<g class="hot${k===sel?' on':''}" data-k="${k}" tabindex="0" role="button" aria-label="${s[3]}"><circle class="dot" cx="${x}" cy="${y}" r="${k===sel?13:10}" fill="${c}"/></g>`}).join('')});
+ document.querySelectorAll('.hot[data-k]').forEach(g=>{g.onclick=()=>pick(g.dataset.k);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g.dataset.k)}}})}
+function btns(){$('stbtn').innerHTML=Object.entries(ST).filter(e=>e[1][0]===view||(view==='b'&&e[0]==='supraklavikuler')).map(([k,s])=>`<button data-s="${k}" aria-pressed="${k===sel}">${s[3]}</button>`).join('');document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>pick(b.dataset.s))}
+function pick(k){sel=k;const s=ST[k];$('st-t').textContent=s[3]+' lenf nodları';$('st-lim').textContent=s[4];$('st-lim').className='tag '+(s[5]||'');$('st-d').textContent=s[6];$('st-b').textContent=s[7];$('st-m').textContent=s[8];$('st-p').textContent=s[9];hots();btns()}
+function setView(v){view=v;$('svg-head').style.display=v==='h'?'block':'none';$('svg-body').style.display=v==='b'?'block':'none';$('v-head').setAttribute('aria-pressed',v==='h');$('v-body').setAttribute('aria-pressed',v==='b');if(ST[sel][0]!==v&&sel!=='supraklavikuler')sel=v==='h'?'anterior-servikal':'aksiller';pick(sel)}
+$('v-head').onclick=()=>setView('h');$('v-body').onclick=()=>setView('b');
+
+/* ---------- USG ---------- */
+function usg(){const L=Math.max(3,+$('ul').value||18),S=Math.max(2,Math.min(+$('us').value||7,L)),r=S/L;
+ let p=0;const why=[];
+ if(r>=0.5){p++;why.push('yuvarlak şekil')} if(S>10){p++;why.push('kısa eksen >10 mm')} if($('uh').checked){p+=2;why.push('hilus kaybı')} if($('uv').checked){p++;why.push('periferik/mikst vaskülarite')} if($('un').checked){p+=2;why.push('nekroz/kalsifikasyon/ekstrakapsüler yayılım')}
+ $('ur').textContent=r.toFixed(2).replace('.',',');
+ $('ue').setAttribute('rx',Math.min(64,Math.max(14,L*2.4)));$('ue').setAttribute('ry',Math.min(44,Math.max(8,S*2.4)));
+ $('uhil').setAttribute('opacity',$('uh').checked?0:1);$('uhil').setAttribute('rx',Math.min(32,L*1.1));$('uvs').setAttribute('opacity',$('uv').checked?1:0);
+ const t=$('utag');
+ if(p>=3){t.className='tag bad';t.textContent='Malignite açısından şüpheli';$('utxt').innerHTML='<b>Şüpheli bulgular:</b> '+why.join(', ')+'. Klinik tabloyla birlikte USG eşliğinde biyopsi düşünülmelidir.'}
+ else if(p>0){t.className='tag warn';t.textContent='Belirsiz';$('utxt').innerHTML='<b>Tek tük şüpheli bulgu:</b> '+why.join(', ')+'. Klinik bağlam ve izlem önemlidir.'}
+ else{t.className='tag ok';t.textContent='Reaktif / benign lehine';$('utxt').innerHTML='Oval şekil, korunmuş ekojen hilus ve hiler/avasküler patern reaktif nodla uyumludur.'}}
+['ul','us'].forEach(i=>$(i).oninput=usg);['uh','uv','un'].forEach(i=>$(i).onchange=usg);
+
+/* ---------- catalog ---------- */
+const CAT={gen:'Jeneralize / sistemik',lok:'Lokalize',mal:'Malignite',nad:'Seyrek nedenler',mar:'Maruziyet ve ilaç'};
+const D=[
+['emn','gen','ok','Enfeksiyöz mononükleoz (EBV)','Simetrik posterior servikal; aksiller, inguinal',['Ateş, farenjit, LAP üçlüsü; adolesan ve genç erişkin','LAP 1. haftada en büyük, 2–3. haftada küçülür','Splenomegali (~%50): en az 3–4 hafta temas sporu yok','Tanı: atipik lenfositoz, monospot; negatifse EBV VCA IgM','Amoksisilin/ampisilin ile döküntü sık'],'Benzer tablolar: CMV, toksoplazmoz, akut HIV, adenovirüs, sekonder sifiliz.',0],
+['hiv','gen','warn','HIV enfeksiyonu','Aksiller, servikal, oksipital',['Akut HIV: maruziyetten 2–4 hafta sonra mononükleoz benzeri tablo; LAP 2. haftada belirginleşir','Erken dönemde antikor negatif olabilir: 4. kuşak Ag/Ab testi, gerekirse HIV RNA','Persistan jeneralize LAP: inguinal dışı ≥2 bölgede, >3 ay'],'Ani büyüme, asimetri veya B semptomunda lenfoma, TB, Kaposi için biyopsi.',1],
+['tb','lok','warn','Mikobakteriyel lenfadenit','Servikal (bazen yaygın)',['Skrofula (M. tuberculosis): genellikle erişkin; az hassas, keçeleşebilen, fistül verebilen nod','Atipik mikobakteriler: 1–5 yaş çocuk, tek taraflı, sistemik bulgusuz; tedavi cerrahi eksizyon','PPD/IGRA, akciğer grafisi; aspiratta ARB, kültür, PCR'],'Gece terlemesi, kilo kaybı, TB teması sorgulanmalı.',0],
+['cat','lok','ok','Kedi tırmığı hastalığı','Aksiller, servikal, epitroklear, preauriküler',['Etken Bartonella henselae; yavru kedi tırmığı/ısırığı, pire','Giriş yerinde papül → 1–3 hafta sonra bölgesel LAP; %10–15 süpürasyon','Atipik: Parinaud okuloglandüler sendromu, nöroretinit, hepatosplenik tutulum','İmmünkompetanda 2–4 ayda kendiliğinden geriler; belirgin LAP\'de 5 gün azitromisin iyileşmeyi hızlandırabilir'],'Histolojide nötrofilden zengin süpüratif granülomlar.',1],
+['rub','lok','ok','Rubella','Postauriküler, oksipital',['Hassas postauriküler nodlar','Döküntü ile birlikte'],'Saçlı deri enfeksiyonlarından öyküyle ayrılır.',0],
+['cybe','lok','warn','Cinsel yolla bulaşan enfeksiyonlar','İnguinal',['Genital herpes, primer sifiliz, şankroid, lenfogranuloma venereum','Sağlıklı erişkinde 1–1,5 cm\'ye kadar inguinal nod normal olabilir'],'Genital ülser veya akıntı sorgulanmalı.',0],
+['sle','gen','warn','SLE ve otoimmün hastalıklar','Servikal, aksiller, inguinal',['SLE\'de %25–50 LAP; yumuşak, hassas olmayan nodlar, alevlenmelerde','RA, Sjögren, erişkin Still, dermatomiyozit','Otoimmün hastalıkta lenfoma riski artmıştır (özellikle Sjögren)'],'Nekrotizan lenfadenit Kikuchi\'yi taklit edebilir; ikisi birlikte görülebilir.',0],
+['sar','gen','warn','Sarkoidoz','Bilateral hiler/paratrakeal; periferik ~%40',['Nonkazeifiye granülomlar; Langhans dev hücreleri, asteroid ve Schaumann cisimcikleri','Eritema nodozum, üveit; öksürük, nefes darlığı','Tanı (ATS 2020): uyumlu klinik-radyoloji + nonkazeifiye granülom (tercihen EBUS-TBNA) + diğer nedenlerin dışlanması','Kveim testi artık kullanılmıyor'],'TB, mantar ve lenfomayı dışlamadan tanı konmaz.',1],
+['lym','mal','bad','Hodgkin ve non-Hodgkin lenfoma','HL: servikal/supraklaviküler, mediastinal; NHL: yaygın, ekstranodal',['HL bimodal (15–35 ve >55 yaş); NHL yaşla artar','Ağrısız, lastik kıvamlı nod; HL\'de alkolle nod ağrısı, kaşıntı','B semptomları HL\'de ~%25–40; NHL\'de özellikle agresif tiplerde','Evreleme: PET-BT (Lugano 2014)'],'B semptomları: >38 °C ateş, drenç gece terlemesi, 6 ayda >%10 kilo kaybı.',1],
+['lös','mal','bad','Lösemiler','Jeneralize + hepatosplenomegali',['KLL: sert-lastik nodlar','Akut lösemi: daha yumuşak nodlar','Sitopeni, peteşi, morarma: kemik iliği tutulumu'],'Hemogram ve periferik yayma ilk adımdır.',0],
+['met','mal','bad','Metastatik karsinom ve melanom','Servikal, supraklaviküler, aksiller, inguinal',['Fibrozis nedeniyle taş sertliğinde, fikse nod','Yaşlı ve sigara içicide sert servikal nod: baş-boyun kanseri','Üst ekstremite lezyonu yokken aksiller LAP: meme kanseri; inguinal: anorektal, genital kanser, melanom'],'Sol supraklaviküler nod: abdominal malignite (Virchow, Troisier bulgusu).',0],
+['cas','nad','bad','Castleman hastalığı','Unisentrik veya multisentrik',['Unisentrik: çoğunlukla hiyalin-vasküler, asemptomatik; eksizyon genellikle küratif','HHV-8 ilişkili MCD: HIV+ hastada sık; rituksimab ± antiviral/kemoterapi','İdiyopatik MCD: IL-6 aracılı; ağır alt tip TAFRO; 1. basamak siltuksimab (anti-IL-6) ± steroid'],'CDCN uluslararası kılavuzu, van Rhee ve ark. 2018.',1],
+['kik','nad','warn','Kikuchi–Fujimoto hastalığı','Genellikle tek taraflı, hassas posterior servikal',['Histiyositik nekrotizan lenfadenit; genç kadınlar, Asya kökenlilerde sık','Ateş, lökopeni olabilir','Histoloji: karyoreksis, kresentik histiyositler; nötrofil ve eozinofil yok denecek kadar az','1–4 ayda kendiliğinden düzelir; NSAİİ, ağırda kısa süreli steroid'],'Nüks ~%3–4; SLE gelişimi açısından izlenmeli.',1],
+['kaw','nad','bad','Kawasaki hastalığı','Servikal (≥1,5 cm, genellikle tek taraflı)',['Çoğunlukla <5 yaş; orta boy damar vasküliti','≥5 gün ateş + konjonktivit, ağız değişiklikleri, döküntü, el-ayak değişiklikleri, servikal LAP (≥4/5)','Tedavi: IVIG + aspirin'],'Komplikasyon: koroner arter anevrizması; erken tedavi riski azaltır.',0],
+['kim','nad','','Kimura hastalığı','Baş-boyun (parotis, servikal)',['Asyalı genç erkeklerde sık, benign kronik inflamatuar hastalık','Üçlü: ağrısız baş-boyun kitlesi/LAP + eozinofili + yüksek IgE','Nefrotik sendrom olabilir'],'Eozinofili + yüksek IgE + baş-boyun kitlesinde hatırlanmalı.',0],
+['igg','nad','warn','IgG4 ilişkili hastalık','Jeneralize veya komşu organa lokalize',['Orta-ileri yaş erkek; pankreas, tükrük bezi, safra yolları, retroperiton','Tanı: ACR/EULAR 2019; IgG4+ plazma hücreleri, storiform fibroz','Lenf nodunda fibroz az olduğundan tanı zor'],'Bir kısım "inflamatuar psödotümör" bu grupta sınıflandırılır.',1],
+['aitl','nad','bad','Anjiyoimmünoblastik T hücreli lenfoma','Jeneralize',['WHO 2022: nodal T foliküler yardımcı hücreli lenfoma, anjiyoimmünoblastik tip','Yaşlı hasta; ateş, HSM, döküntü, otoimmün hemolitik anemi, poliklonal hipergamaglobulinemi','Agresif seyir'],'Döküntü + jeneralize LAP + yaşlı hasta → akılda tut.',1],
+['amy','nad','','Amiloidoz','Nadir LAP',['AL (hafif zincir), AA (inflamasyon), ATTR, Aβ2M (diyaliz)','LAP genellikle AL amiloidozda ve diğer organ tutulumuyla'],'Doku biyopsisinde Kongo kırmızısı.',0],
+['der','lok','ok','Dermatopatik lenfadenit','Etkilenen cildin drenaj alanı',['Kronik eksfolyatif dermatit, egzema, psoriazise sekonder reaktif hiperplazi','Parakortekste melanin ve lipid içeren makrofajlar'],'Mikozis fungoides ile ayırıcı tanı önemlidir.',1],
+['ilac','mar','warn','İlaçlar: serum hastalığı, DRESS, fenitoin','Jeneralize',['Fenitoin, karbamazepin, lamotrijin; allopürinol, sülfonamid, dapson; hidralazin, kaptopril, atenolol; beta-laktamlar','Serum hastalığı: ateş, artralji, döküntü, LAP','DRESS: ilaçtan 2–8 hafta sonra döküntü, eozinofili, LAP, organ tutulumu','Fenitoin serum hastalığı olmadan da psödolenfoma yapabilir'],'İlaç kesilince haftalar içinde gerilemezse lenfoma dışlanmalı.',1],
+['depo','mar','warn','Lipid depo hastalıkları','Jeneralize + hepatosplenomegali',['Gaucher, Niemann-Pick','Metabolit yüklü makrofaj infiltrasyonu'],'Çocuk/genç erişkinde HSM + LAP ayırıcı tanısında.',0],
+['zoo','mar','warn','Zoonoz ve çevresel maruziyetler','Bölgesel veya jeneralize',['Az pişmiş et, kedi dışkısı: toksoplazmoz','Çiğ süt ürünleri: bruselloz (Türkiye\'de endemik bölgeler)','Kene, tavşan: tularemi (ülseroglandüler), Lyme','Bahçe, gül dikeni: sporotrikoz; akvaryum: M. marinum'],'Tularemi ve bruselloz Türkiye\'de akılda tutulmalı.',0]];
+let cat='all',rev=store.get('rev',[]);
+$('cats').innerHTML=[['all','Tümü'],...Object.entries(CAT),['done','Çalıştıklarım']].map(c=>`<button data-c="${c[0]}" aria-pressed="${c[0]==='all'}">${c[1]}</button>`).join('');
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));cards()});
+$('q').oninput=()=>cards();
+function cards(){const q=$('q').value.trim().toLocaleLowerCase('tr');
+ const f=D.filter(d=>(cat==='all'||d[1]===cat||(cat==='done'&&rev.includes(d[0])))&&(!q||(d[3]+' '+d[4]+' '+d[5].join(' ')+' '+d[6]).toLocaleLowerCase('tr').includes(q)));
+ $('cnt').textContent=`${f.length} / ${D.length} kart · ${rev.length} çalışıldı`;
+ $('cards').innerHTML=f.length?f.map(d=>`<article class="card dcard"><div class="head"><h3>${d[3]}${d[7]?'<span class="new">güncel</span>':''}</h3><span class="tag ${d[2]}">${CAT[d[1]]}</span></div><div style="font-size:15px;color:var(--mute)"><b>Yerleşim:</b> ${d[4]}</div><ul>${d[5].map(x=>`<li>${x}</li>`).join('')}</ul><div class="pearl"><b>İnci:</b> ${d[6]}</div><button data-r="${d[0]}" aria-pressed="${rev.includes(d[0])}">${rev.includes(d[0])?'Çalışıldı ✓':'Çalıştım olarak işaretle'}</button></article>`).join(''):'<div class="card">Eşleşen kart yok. Aramayı temizleyin veya "Tümü"nü seçin.</div>';
+ document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const id=b.dataset.r;rev=rev.includes(id)?rev.filter(x=>x!==id):[...rev,id];store.set('rev',rev);cards()})}
+
+/* ---------- algorithm ---------- */
+const AL={
+s:['q','Ayrıntılı öykü ve muayeneden sonra LAP\'yi açıklayan belirgin bir neden var mı? (farenjit, diş enfeksiyonu, yara, konjonktivit…)',[['Evet','e1'],['Hayır','y']]],
+e1:['e','Nedene yönelik tedavi ve izlem. Neden ortadan kalktığı hâlde nod gerilemiyor veya büyüyorsa yeniden değerlendirin.',0],
+y:['q','LAP\'nin yaygınlığı nedir?',[['Lokalize (tek/komşu bölge)','l'],['Jeneralize (≥2 komşu olmayan bölge)','g']]],
+l:['q','Alarm bulgusu var mı? ≥40 yaş, supraklaviküler/popliteal/iliak yerleşim, >2 cm, sert/fikse/keçeleşmiş nod, B semptomları, hepatosplenomegali',[['Evet','lb'],['Hayır','lw']]],
+lb:['e','Biyopsi. Lenfoma şüphesinde eksizyonel ya da yeterli doku veren USG eşliğinde kalın iğne biyopsisi. Steroid vermeyin.',1],
+lw:['q','3–4 hafta izlem (bakteriyel enfeksiyon bulgusu varsa uygun antibiyotik; steroid yok). Nod geriledi mi?',[['Geriledi','le'],['Gerilemedi / büyüdü','lb']]],
+le:['e','Benign/reaktif süreç. Bilgilendirme ve gerekirse kontrol muayenesi yeterlidir.',0],
+g:['q','Hemogram + yayma, ESH/CRP, LDH, HIV (4. kuşak), EBV, CMV, toksoplazma, sifiliz serolojisi, ANA, PPD/IGRA, akciğer grafisi ve ilaç öyküsü bir tanı koydurdu mu?',[['Evet','ge'],['Hayır','gb']]],
+ge:['e','Özgül tedavi ve izlem (ör. EMN, HIV, SLE, ilaç reaksiyonu). İlaç kesildiği hâlde haftalar içinde gerilemezse biyopsi.',0],
+gb:['e','Biyopsi: en büyük, en şüpheli nod; PET-BT en aktif nodu gösterebilir. Yer önceliği supraklaviküler → servikal → aksiller → inguinal.',1]};
+let path=['s'];
+function algo(){const k=path[path.length-1],n=AL[k];
+ $('crumbs').innerHTML=path.map(p=>`<span>${AL[p][0]==='e'?'Sonuç':'Adım '+(path.indexOf(p)+1)}</span>`).join('');
+ $('algo').innerHTML=`<div class="step ${n[0]==='e'?'end'+(n[2]?' bad':''):''}"><p style="font-size:18px;margin:0 0 12px"><b>${n[0]==='e'?'Sonuç: ':''}</b>${n[1]}</p>${n[0]==='q'?'<div class="seg">'+n[2].map(o=>`<button data-go="${o[1]}">${o[0]}</button>`).join('')+'</div>':''}</div>`;
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{path.push(b.dataset.go);algo()})}
+$('algo-r').onclick=()=>{path=['s'];algo()};
+
+const AF=[['Supraklaviküler, popliteal veya iliak nod',2],['Sert, fikse veya keçeleşmiş nod; >2 cm',2],['Açıklanamayan ateş, gece terlemesi, kilo kaybı',2],['Hepatosplenomegali veya açıklanamayan sitopeni',2],['Mediastinal/abdominal LAP, açıklanamayan plevral efüzyon',2],['Enfeksiyon bulgusu olmadan 2 haftada hızlı büyüme',2],['≥40 yaş',1],['4–6 haftada gerilemeyen nod',1],['Uygun tedaviye yanıtsız nod',1]];
+let af=store.get('af',[]);
+$('alarms').innerHTML=AF.map((a,i)=>`<label class="check"><input type="checkbox" data-a="${i}" ${af.includes(i)?'checked':''}><span>${a[0]}</span></label>`).join('');
+function verdict(){const s=af.reduce((t,i)=>t+AF[i][1],0),v=$('verdict');
+ const marrow=af.includes(3);
+ if(!af.length){v.className='note ok';v.innerHTML='<b>Alarm bulgusu işaretlenmedi.</b> Lokalize LAP\'de 3–4 hafta izlem uygundur.'}
+ else if(s>=2){v.className='note bad';v.innerHTML='<b>Biyopsi endikasyonu.</b> Tercihen eksizyonel veya yeterli kalın iğne biyopsisi.'+(marrow?' Sitopeni/HSM varsa <b>kemik iliği incelemesi</b> de planlanmalı.':'')}
+ else{v.className='note warn';v.innerHTML='<b>Risk artmış.</b> Kısa aralıklı izlem; büyüme veya yeni bulguda biyopsi.'}}
+document.querySelectorAll('[data-a]').forEach(c=>c.onchange=()=>{const i=+c.dataset.a;af=c.checked?[...af,i]:af.filter(x=>x!==i);store.set('af',af);verdict()});
+
+/* ---------- biopsy score ---------- */
+function skor(){
+ const age=+$('sk-age').value||0,d1=+$('sk-d1').value||0,d2=+$('sk-d2').value||0,ar=d1*d2;
+ const sz=ar>=9?3:ar>=4?2:ar>=1?1:0;
+ const parts=[['Yaş >40',age>40?5:0],['Hassasiyet',$('sk-ten').checked?-5:0],[`Boyut (${ar.toLocaleString('tr-TR',{maximumFractionDigits:2})} cm², puan ${sz})`,4*sz],['Yaygın kaşıntı',$('sk-pru').checked?4:0],['Supraklaviküler',$('sk-sup').checked?3:0],['Sert kıvam',$('sk-hard').checked?2:0],['Sabit',-6]];
+ const z=parts.reduce((t,p)=>t+p[1],0);
+ $('sk-z').textContent=(z>0?'+':'')+z;
+ const v=$('sk-v');
+ if(z>=1){v.className='note bad';v.innerHTML='<b>Z ≥ 1: biyopsi önerilir.</b> Tercihen eksizyonel veya yeterli doku veren kalın iğne biyopsisi.'}
+ else{v.className='note ok';v.innerHTML='<b>Z &lt; 1: biyopsi gereksinimi düşük.</b> Klinik izlem; nod büyür, yeni alarm bulgusu çıkar veya 4–6 haftada gerilemezse yeniden değerlendirin.'}
+ $('sk-rows').innerHTML=parts.map(p=>`<div class="r" style="grid-template-columns:minmax(0,1fr) 3.5em"><span>${p[0]}</span><span class="v" style="color:${p[1]>0?'var(--red)':p[1]<0?'var(--lymph)':'var(--mute)'}">${p[1]>0?'+':''}${p[1]}</span></div>`).join('');
+}
+['sk-age','sk-d1','sk-d2'].forEach(i=>$(i).oninput=skor);['sk-ten','sk-pru','sk-sup','sk-hard'].forEach(i=>$(i).onchange=skor);
+const skset=(a,d1,d2,t,pr,su,h)=>{$('sk-age').value=a;$('sk-d1').value=d1;$('sk-d2').value=d2;$('sk-ten').checked=t;$('sk-pru').checked=pr;$('sk-sup').checked=su;$('sk-hard').checked=h;skor()};
+$('sk-e1').onclick=()=>skset(45,2,2,false,false,false,true);
+$('sk-e2').onclick=()=>skset(22,1.5,1,true,false,false,false);
+
+/* ---------- old -> new ---------- */
+const CH=[['Günde 20 L filtrasyon, 17 L venöz uçta geri emilim, 3 L lenf','Revize Starling: venöz uçta kalıcı geri emilim yok denecek kadar az; ~8 L afferent lenf, ~4 L nodda, ~4 L duktuslarla kana döner','Levick ve Michel 2010'],['Lenfatik sistemde pompa yoktur','Merkezi pompa yok; lenfanjionlar ritmik kasılarak intrinsik pompa oluşturur','Levick ve Michel 2010'],['Beyinde lenfatik yapı yoktur','Beyinde lenf nodu yok; meningeal lenfatik damarlar derin servikal nodlara drene eder','Louveau ve ark. 2015'],['Dalak alyuvar ve eritrosit deposudur','İnsanda anlamlı eritrosit deposu değildir; trombositlerin ~1/3\'ünü tutar','Fizyoloji ders kitapları'],['USG: kısa aksı <10 mm olan nod malign','Kısa eksen >10 mm, yuvarlak şekil (kısa/uzun ≥0,5), hilus kaybı, periferik vaskülarite malignite lehine','Ahuja ve Ying 2005'],['Kikuchi: satellit abseler, nötrofiller; 1–2 haftada düzelir','Nötrofil yok denecek kadar az; 1–4 ayda düzelir; SLE açısından izlem','Kikuchi derlemeleri'],['Castleman: multisentrik formda kemoterapi','iMCD\'de 1. basamak siltuksimab ± steroid; HHV-8 MCD\'de rituksimab','van Rhee ve ark. 2018'],['Sarkoidoz tanısında Kveim testi','Kveim testi kullanılmıyor; klinik + nonkazeifiye granülom (EBUS-TBNA) + dışlama','ATS 2020'],['Ateş, terleme, kilo kaybı daha çok NHL\'de','B semptomları HL\'de de sık (~%25–40)','Lenfoma kılavuzları'],['Lokalize LAP\'de rutin amoksisilin-klavulanat','Alarm yoksa 3–4 hafta izlem; antibiyotik yalnızca bakteriyel enfeksiyon bulgusunda; steroid yok','Gaddey ve Riegel 2016'],['Anjiyoimmünoblastik T hücreli lenfoma','WHO 2022: nodal T foliküler yardımcı hücreli lenfoma, anjiyoimmünoblastik tip','Alaggio ve ark. 2022'],['Castleman kutusundaki "egzema/dermatit, melanin içeren makrofaj"','Bu tanım dermatopatik lenfadenite aittir','Patoloji kaynakları']];
+$('chg').innerHTML=CH.map(c=>`<tr><td data-l="Eski ifade" style="color:var(--mute)">${c[0]}</td><td data-l="Güncel bilgi"><b>${c[1]}</b></td><td data-l="Kaynak" style="white-space:nowrap">${c[2]}</td></tr>`).join('');
+
+/* ---------- quiz ---------- */
+// [soru, şıklar, doğru, açıklama, diğer şıklar, akılda tut]
+const Q=[
+['Aşağıdaki lenf nodlarından hangisi, boyutu ne olursa olsun palpe edildiğinde anormal kabul edilir?',['Servikal, 0,8 cm','İnguinal, 1,2 cm','Supraklaviküler','Aksiller, 0,8 cm','Submandibuler, 0,9 cm'],2,
+'Supraklaviküler nodların palpe edilmesi her boyutta anormaldir; popliteal ve iliak nodlar için de aynı kural geçerlidir. Bu bölge malignite ile en güçlü ilişkili istasyondur (%34–50, 40 yaş üstünde daha yüksek). Sağ supraklaviküler nod mediasten, akciğer ve özofagusu; sol supraklaviküler nod (Virchow) karın ve pelvis organlarını drene eder.',
+'Servikal, aksiller ve submandibuler bölgelerde 1 cm\'nin altındaki nodlar genellikle normaldir. İnguinal nodlar erişkinde 1,5 cm\'ye kadar sık palpe edilir; alt ekstremitenin tekrarlayan küçük travma ve enfeksiyonlarıyla ilişkilidir.',
+'Supraklaviküler, popliteal veya iliak nod ele geliyorsa boyutuna bakmadan ileri inceleme yapılır; çoğunlukla biyopsi gerekir.'],
+['Sol supraklaviküler lenf nodu (Virchow nodu) büyümesi en çok hangi kaynaklı malignitenin metastazını düşündürür?',['Meme','Tiroid','Larinks','Mide ve diğer abdominal organlar','Sağ akciğer'],3,
+'Duktus torasikus sisterna şiliden başlar ve sol juguler–subklavyen venöz açıya açılır. Karın ve pelvis organlarının lenfi bu yolu izlediği için mide, pankreas, safra kesesi, böbrek, testis, over ve prostat kanserleri sol supraklaviküler noda metastaz yapabilir. Bu nodun palpe edilmesine Troisier bulgusu denir.',
+'Meme kanseri öncelikle aksiller ve internal mammaryan nodlara, tiroid ve larinks kanseri servikal nodlara yayılır. Sağ akciğer ve mediasten tümörleri daha çok sağ supraklaviküler noda gider.',
+'Sol supraklaviküler nod karnı, sağ supraklaviküler nod göğsü düşündürür.'],
+['Birinci basamakta açıklanamayan lenfadenopati ile başvuranlarda malignite oranı yaklaşık ne kadardır?',['%1','%10','%25','%40','%60'],0,
+'Hollanda\'da 2.556 hastayı kapsayan birinci basamak çalışmasında (Fijten ve Blijham 1988) açıklanamayan LAP\'de malignite oranı %1,1 bulundu. Bu oran 40 yaş üstünde yaklaşık %4\'e çıkar, 40 yaş altında %0,4 civarındadır. Hastaların çoğunda neden reaktif ve kendini sınırlayan bir süreçtir.',
+'%40–60 gibi yüksek oranlar referans merkezlerinde, biyopsi için seçilmiş hastalarda görülür ve birinci basamağa genellenemez. %10 ve %25 oranları temel serilerce desteklenmez.',
+'LAP\'lerin çoğu benigndir; asıl iş, alarm bulgusu olan azınlığı gözden kaçırmamaktır.'],
+['Ultrasonografide aşağıdakilerden hangisi malign lenf nodu lehinedir?',['Ekojen hilusun korunması','Oval şekil (kısa/uzun eksen oranı <0,5)','Hiler vaskülarite','Yuvarlak şekil, hilus kaybı ve periferik vaskülarite','İnce ve düzgün korteks'],3,
+'Malign nodlar infiltrasyonla genişleyip yuvarlaklaşır (kısa/uzun eksen ≥0,5), ekojen yağlı hilus silinir ve tümör neovaskülarizasyonu nedeniyle kanlanma periferik veya mikst hâle gelir. Ekojen hilus kaybı en duyarlı tek bulgudur; kısa eksenin 10 mm\'yi aşması da malignite lehinedir.',
+'Korunmuş hilus, oval şekil, hiler kanlanma ve ince düzgün korteks reaktif nodun tipik görünümüdür. Hiçbir bulgu tek başına tanı koydurmaz; bulgular klinik tabloyla birlikte yorumlanır.',
+'Yuvarlak, hilussuz ve periferik kanlanan nod → USG eşliğinde biyopsi.'],
+['Lenfoma düşünülen bir hastada tanı için en uygun yöntem hangisidir?',['İnce iğne aspirasyon sitolojisi','Eksizyonel biyopsi (veya yeterli doku sağlayan kalın iğne biyopsisi)','Ampirik kortikosteroid ve yanıtın izlenmesi','Yalnızca PET-BT','Serum LDH düzeyi'],1,
+'Lenfoma tanısı ve alt tiplendirmesi (WHO 2022) için nodun mimarisinin görülmesi, immünhistokimya, akım sitometrisi ve moleküler testler gerekir. Bu nedenle ilk tercih eksizyonel biyopsidir. Deneyimli merkezlerde USG eşliğinde alınan birden çok kalın iğne örneği de çoğu olguda yeterli olabilir; örnek yetersizse eksizyon yapılır.',
+'İnce iğne aspirasyonu hücre verir, doku mimarisini göstermez; karsinom metastazı veya TB için yararlıdır. PET-BT evreleme ve biyopsi yeri seçiminde kullanılır ama tanı koymaz. Steroid tanıyı maskeler. LDH yalnızca destekleyici bir belirteçtir.',
+'Lenfoma şüphesinde gereken şey sitoloji değil, dokudur.'],
+['35 yaşında, alarm bulgusu olmayan bir hastada 1 cm\'lik ağrısız tek servikal lenf nodu saptanıyor. İlk yaklaşım hangisidir?',['Hemen eksizyonel biyopsi','Ampirik kortikosteroid','3–4 hafta klinik izlem','PET-BT','6 hafta antibiyotik'],2,
+'Gaddey ve Riegel (2016) algoritmasına göre alarm bulgusu olmayan, açıklanamayan lokalize LAP\'de 3–4 haftalık izlem önerilir. Nod bu sürede küçülürse ek incelemeye gerek kalmaz; gerilemezse veya büyürse ileri inceleme ve biyopsi planlanır. 35 yaş, 1 cm boyut ve ağrısız tek servikal nod düşük riskli bir tablodur.',
+'Alarm bulgusu olmadan hemen eksizyon gereksiz cerrahidir. Ampirik steroid lenfoma ve TB tanısını maskeler. PET-BT bu aşamada endike değildir. Bakteriyel enfeksiyon bulgusu yoksa antibiyotiğin yeri yoktur; uzun süreli kullanım tanıyı geciktirir.',
+'Alarm bulgusu yoksa bekle ve ölç; varsa biyopsi.'],
+['Genç bir kadında ateş ve hassas servikal LAP var. Biyopside nötrofil içermeyen histiyositik nekrotizan lenfadenit saptanıyor. En olası tanı hangisidir?',['Castleman hastalığı','Kikuchi–Fujimoto hastalığı','Kimura hastalığı','Kedi tırmığı hastalığı','Hodgkin lenfoma'],1,
+'Kikuchi–Fujimoto hastalığı histiyositik nekrotizan lenfadenittir. Histolojide karyoreksis, kresentik histiyositler ve plazmasitoid dendritik hücreler görülür; nötrofil ve eozinofil yok denecek kadar azdır. Genç kadınlarda ateş ve hassas posterior servikal LAP ile başlar ve genellikle 1–4 ayda kendiliğinden geriler.',
+'Kedi tırmığı hastalığında nötrofilden zengin süpüratif granülomlar görülür. Castleman hastalığında hiyalin-vasküler veya plazma hücreli tip vardır; nekroz tipik değildir. Kimura hastalığı eozinofil infiltrasyonuyla, Hodgkin lenfoma Reed–Sternberg hücreleriyle tanınır.',
+'Kikuchi lenfoma ve SLE lenfadeniti ile karışabilir; SLE gelişimi açısından izlenmelidir.'],
+['Aşağıdaki ilaçlardan hangisi serum hastalığı olmadan da jeneralize lenfadenopatiye (psödolenfoma) yol açabilir?',['Fenitoin','Metformin','Levotiroksin','Omeprazol','Parasetamol'],0,
+'Fenitoin ve karbamazepin gibi diğer antiepileptikler serum hastalığı tablosu olmadan da jeneralize LAP yapabilir. Histolojide lenfomayı taklit edebildiği için buna psödolenfoma denir; ilaç kesilince LAP haftalar içinde geriler. Antiepileptikler DRESS sendromunun da sık nedenlerindendir.',
+'Metformin, levotiroksin, omeprazol ve parasetamol LAP\'nin tanınmış nedenleri arasında değildir. LAP yapabilen diğer ilaçlar: allopürinol, sülfonamidler, dapson, hidralazin, kaptopril, atenolol ve bazı beta-laktamlar.',
+'Her LAP öyküsünde ilaç listesi sorulur; ilaç kesildiği hâlde nod gerilemiyorsa biyopsi yapılır.'],
+['Lenf akımı ile ilgili aşağıdaki ifadelerden hangisi doğrudur?',['Lenfatik sistemde hiçbir pompa mekanizması yoktur','Lenf kalpten perifere doğru akar','Lenfanjion kasılmaları, iskelet kası pompası ve solunum lenf akımını sağlar; kapaklar geri kaçışı önler','Lenf akımı yalnızca yerçekimine bağlıdır','Kapaklar yalnızca duktus torasikusta bulunur'],2,
+'Lenfatik sistemde kalp gibi merkezi bir pompa yoktur, ancak toplayıcı lenfatiklerin düz kaslı segmentleri (lenfanjionlar) ritmik kasılarak intrinsik pompa oluşturur. Buna iskelet kası kasılması, solunumla oluşan basınç değişiklikleri ve arter pulsasyonu gibi ekstrinsik pompalar eklenir. Kapaklar lenfin geri kaçmasını önler ve akımı kalbe doğru yönlendirir.',
+'"Hiç pompa yok" ifadesi eski öğretidir. Lenf periferden kalbe doğru akar. Yerçekimi akımı tek başına sağlamaz; ayakta uzun süre durmak alt ekstremitede lenf yükünü artırır. Kapaklar tüm toplayıcı lenfatiklerde bulunur.',
+'Egzersiz, diyafragmatik solunum, manuel lenf drenajı ve kompresyon lenf akımını artırır; lenfödemde fizyoterapinin temeli budur.'],
+['Lenf nodunda T lenfositlerin yoğun olarak bulunduğu bölge hangisidir?',['Kapsül','Korteks (lenfoid foliküller)','Parakorteks','Medüller kordonlar','Subkapsüler sinüs'],2,
+'Parakorteks (derin korteks) T lenfositlerden ve antijen sunan dendritik hücrelerden zengindir. Kandaki lenfositler bu bölgedeki yüksek endotelli venüllerden (HEV) noda girer; antijenle karşılaşan T hücreleri burada aktive olur.',
+'Kapsül bağ dokusudur. Korteksteki foliküllerde B lenfositler ve germinal merkezler bulunur. Medüller kordonlarda plazma hücreleri ve makrofajlar, subkapsüler sinüste afferent lenf ve makrofajlar yer alır.',
+'Korteks = B hücresi, parakorteks = T hücresi, medulla = plazma hücresi.'],
+['Revize Starling ilkesine göre aşağıdakilerden hangisi doğrudur?',['Kapillerin venöz ucunda filtratın büyük kısmı geri emilir','Yarı geçirgen bariyer endotel glikokaliksidir; çoğu dokuda kararlı durumda net filtrasyon sürer','Lenf oluşumu yalnızca bağırsakta olur','Ödem yalnızca onkotik basınç düşüklüğü ile açıklanır','Lenf nodlarında lenften kana sıvı geçişi olmaz'],1,
+'Levick ve Michel\'e (2010) göre asıl yarı geçirgen bariyer endotel glikokaliksidir. Kararlı durumda çoğu dokuda kapiller boyunca, venüllerde bile hafif bir net filtrasyon sürer; venöz uçta geri emilim ancak geçici olarak (ör. ani kan kaybından sonra) görülür. Süzülen sıvı dolaşıma büyük ölçüde lenf yoluyla döner.',
+'Venöz uçta filtratın çoğunun geri emildiği görüşü klasik modele aittir. Lenf tüm dokularda oluşur. Ödem yalnızca onkotik basınçla açıklanamaz; filtrasyon ile lenf drenajı arasındaki denge belirleyicidir. Lenf nodlarında lenfin bir kısmı kana geçer.',
+'Güncel modelde doku sıvısının dolaşıma ana dönüş yolu lenfatik sistemdir.'],
+['Günlük yaklaşık 8 litre afferent lenfin akıbeti için hangisi doğrudur?',['Tamamı duktus torasikus ile kana döner','Yaklaşık yarısı lenf nodlarında kana geçer, yarısı duktuslarla venöz açıya ulaşır','Tamamı interstisyumda kalır','Böbreklerle atılır','Tamamı kapillerin venöz ucunda geri emilir'],1,
+'Günde yaklaşık 8 L afferent lenf lenf nodlarına ulaşır. Nodların kan kapillerleri bu lenften sıvı emer; böylece yaklaşık 4 L kana geçer ve nodu terk eden efferent lenf daha yoğun, protein ve lenfositten zengin hâle gelir. Kalan yaklaşık 4 L duktus torasikus ve sağ lenfatik kanal ile juguler–subklavyen venöz açıya ulaşır.',
+'Lenfin tamamı duktuslara ulaşmaz; nodlar sıvının yaklaşık yarısını kana geri kazandırır. Lenf interstisyumda kalırsa ödem gelişir. Lenf böbreklerle doğrudan atılmaz ve venöz uçta geri emilmez.',
+'Klasik modeldeki "3 L lenf", güncel modelde duktuslarla kana dönen ~4 L\'ye karşılık gelir.'],
+['Vassilakopoulos–Pangalis biyopsi skorunda aşağıdaki bulgulardan hangisi biyopsi gereksinimi olasılığını azaltır?',['40 yaşın üzerinde olmak','Palpasyonda hassasiyet','Yaygın kaşıntı','Supraklaviküler yerleşim','Sert kıvam'],1,
+'Skorda tek negatif ağırlıklı değişken hassasiyettir (−5). Hassas nod genellikle hızlı büyüyen inflamatuar veya enfeksiyöz bir süreci düşündürür. Skor: Z = 5×(yaş >40) − 5×(hassasiyet) + 4×(boyut puanı) + 4×(yaygın kaşıntı) + 3×(supraklaviküler) + 2×(sert) − 6; Z ≥ 1 ise biyopsi önerilir. Doğrulama grubunda duyarlılık %96,9, özgüllük %91,4 bulunmuştur.',
+'40 yaş üstü (+5), yaygın kaşıntı (+4), supraklaviküler yerleşim (+3) ve sert kıvam (+2) skoru artırır, yani biyopsi gereksinimi olasılığını yükseltir. Boyut da nod alanına göre 0–3 puan alır ve 4 ile çarpılır.',
+'Hassasiyet tek başına benign kanıtı değildir: hızlı büyüyen malignitede veya nod içi kanamada da nod ağrılı olabilir. Skor klinik kararın yerini tutmaz.'],
+['HIV enfeksiyonunda persistan jeneralize lenfadenopati (PGL) tanımı hangisidir?',['Tek bölgede 1 aydan uzun süren LAP','İnguinal dışında en az 2 bölgede, 3 aydan uzun süren LAP','Yalnızca supraklaviküler LAP','Yalnızca mediastinal LAP','İnguinal dahil herhangi 2 bölgede, 2 haftadan uzun süren LAP'],1,
+'Persistan jeneralize lenfadenopati, HIV enfeksiyonunun kronik döneminde inguinal bölge dışında en az iki ayrı bölgede, 3 aydan uzun süren LAP olarak tanımlanır. Akut HIV\'de ise LAP semptomların ikinci haftasında belirginleşir ve mononükleoz benzeri tabloya eşlik eder.',
+'İnguinal nodlar sağlıklı kişilerde de sık palpe edildiği için tanımın dışında tutulur. Tek bölgedeki LAP lokalizedir. Yalnızca supraklaviküler veya mediastinal LAP PGL tanımına uymaz ve başka nedenler açısından değerlendirilir.',
+'PGL\'li hastada ani büyüme, asimetri veya B semptomları → lenfoma, TB ve Kaposi sarkomu açısından biyopsi.'],
+['Enfeksiyöz mononükleoz geçiren bir sporcuya verilecek en önemli öneri hangisidir?',['Hemen antibiyotik başlanmalıdır','Splenomegali riski nedeniyle en az 3–4 hafta temas sporlarından kaçınmalıdır','Rutin kortikosteroid kullanmalıdır','Profilaktik splenektomi yapılmalıdır','Spora ara vermesine gerek yoktur'],1,
+'Enfeksiyöz mononükleozlu hastaların yaklaşık yarısında splenomegali gelişir; dalak rüptürü riski özellikle ilk 3 haftada en yüksektir. Bu nedenle en az 3–4 hafta temas sporlarından ve ağır egzersizden kaçınılması önerilir; spora dönüş klinik değerlendirmeye göre planlanır.',
+'Hastalık viraldir; antibiyotik gereksizdir ve amoksisilin/ampisilin döküntüye yol açar. Kortikosteroid yalnızca hava yolu tıkanması gibi komplikasyonlarda kullanılır. Splenektomi ancak rüptürde gündeme gelir. Spora hemen dönmek risklidir.',
+'Fizyoterapist için: EMN sonrası spora dönüşte splenomegali mutlaka sorgulanmalıdır.'],
+['Kawasaki hastalığının en ciddi komplikasyonu hangisidir?',['Böbrek yetmezliği','Koroner arter anevrizması','Menenjit','Pnömoni','Hepatit'],1,
+'Kawasaki hastalığı çoğunlukla 5 yaş altı çocuklarda görülen orta boy damar vaskülitidir. En ciddi komplikasyonu koroner arter anevrizmasıdır; tromboz ve miyokard enfarktüsüne yol açabilir. IVIG ve aspirin ile erken tedavi anevrizma riskini belirgin azaltır.',
+'Böbrek yetmezliği, menenjit, pnömoni ve hepatit Kawasaki\'nin en ciddi komplikasyonları değildir. Tanı: en az 5 gün ateş + konjonktivit, ağız değişiklikleri, döküntü, el-ayak değişiklikleri ve servikal LAP\'den en az dördü.',
+'Gelişmiş ülkelerde çocuklarda edinsel kalp hastalığının en sık nedeni Kawasaki\'dir; ekokardiyografi şarttır.'],
+['Ağrısız baş-boyun kitlesi veya LAP, eozinofili ve yüksek serum IgE üçlüsü hangi hastalığı düşündürür?',['Kimura hastalığı','Sarkoidoz','Castleman hastalığı','Kikuchi hastalığı','Kedi tırmığı hastalığı'],0,
+'Kimura hastalığı en çok Asyalı genç erkeklerde görülen benign, kronik inflamatuar bir hastalıktır. Klasik üçlüsü ağrısız baş-boyun (parotis, servikal) kitlesi veya LAP, periferik kanda eozinofili ve yüksek serum IgE düzeyidir. Hastaların bir kısmında nefrotik sendrom eşlik eder.',
+'Sarkoidoz nonkazeifiye granülomlarla, Castleman masif LAP ve sistemik inflamasyonla, Kikuchi ateş ve hassas nekrotizan lenfaditle, kedi tırmığı hastalığı tırmık öyküsü ve süpüratif granülomlarla tanınır; hiçbirinde bu üçlü tipik değildir.',
+'Baş-boyun kitlesi + eozinofili + yüksek IgE → Kimura\'yı düşün, böbreği kontrol et.'],
+['Aşağıdakilerden hangisi B semptomu değildir?',['Açıklanamayan 38 °C üzeri ateş','Drenç gece terlemesi','Son 6 ayda vücut ağırlığının %10\'undan fazla kilo kaybı','Yaygın kaşıntı','Hepsi B semptomudur'],3,
+'B semptomları lenfoma evrelemesinde prognostik önemi olan üç bulgudur: açıklanamayan 38 °C üzeri ateş, çarşafı ıslatacak kadar gece terlemesi ve son 6 ayda vücut ağırlığının %10\'undan fazla kayıp. Yaygın kaşıntı Hodgkin lenfomada sık görülür ama B semptomu sayılmaz.',
+'A, B ve C şıkları B semptomlarının tanımıdır; kaşıntı B semptomu olmadığı için "hepsi B semptomudur" seçeneği de yanlıştır.',
+'B semptomları Hodgkin lenfomada da sıktır (%25–40); yalnızca NHL\'ye özgü değildir.'],
+['Açıklanamayan lenfadenopatide tanı konmadan kortikosteroid neden verilmemelidir?',['Lenf nodunu büyüttüğü için','Lenfoma ve tüberküloz tanısını maskeleyip biyopsiyi yanıltabileceği için','Böbrek hasarı yaptığı için','Seroloji sonuçlarını bozduğu için','Ateşi artırdığı için'],1,
+'Kortikosteroidler lenfoid dokuyu hızla küçültür ve lenfoma hücrelerinde apoptoza yol açabilir; nod geçici olarak küçülür ve biyopsi tanı koyduramayabilir. Tüberküloz ve diğer enfeksiyonlar da steroidle maskelenip ağırlaşabilir. Bu yüzden tanı konmadan steroid verilmez.',
+'Steroid nodu büyütmez, tersine küçültür. Böbrek hasarı, seroloji bozulması veya ateş artışı steroidden kaçınma nedeni değildir.',
+'Açıklanamayan LAP\'de ne ampirik steroid ne de gereksiz antibiyotik verilir.'],
+['İki yaşında bir çocukta tek taraflı, sistemik bulgusu olmayan atipik mikobakteriyel servikal lenfaditin tercih edilen tedavisi hangisidir?',['Dörtlü anti-TB tedavi','Cerrahi eksizyon','Tek başına uzun süreli antibiyotik','Radyoterapi','Kortikosteroid'],1,
+'Atipik (tüberküloz dışı) mikobakteriyel lenfadenit en sık 1–5 yaş çocuklarda görülür; genellikle tek taraflı, ağrısız servikal nod olarak başlar ve sistemik bulgu yoktur. Tercih edilen tedavi nodun cerrahi eksizyonudur ve kür oranı yüksektir. Etkenler M. avium kompleksi ve M. scrofulaceum gibi türlerdir.',
+'Standart dörtlü anti-TB tedavi atipik mikobakterilere etkili değildir. Antibiyotik tek başına çoğunlukla yetersizdir ve fistül riski sürer. Radyoterapinin ve steroidin yeri yoktur.',
+'Erişkinde skrofula → M. tuberculosis, ilaç tedavisi; çocukta tek taraflı servikal nod → atipik mikobakteri, cerrahi.']];
+const L='ABCDE';
+let qi=store.get('qi',0),qa=store.get('qa2',{});
+if(qi>=Q.length)qi=0;
+function quiz(){const q=Q[qi],a=qa[qi],done=a!==undefined;
+ const keys=Object.keys(qa),score=keys.filter(k=>qa[k]===Q[k][2]).length,n=keys.length;
+ $('qn').textContent=`Soru ${qi+1} / ${Q.length}`;$('qs').textContent=`Puan: ${score} / ${Q.length} · ${n} soru görüldü`;
+ $('qbar').style.width=((qi+1)/Q.length*100)+'%';$('qt').textContent=q[0];
+ $('qo').innerHTML=q[1].map((o,i)=>`<button class="opt${done?(i===q[2]?' right':i===a?' wrong':''):''}" data-q="${i}" ${done?'disabled':''}><b>${L[i]}</b><span>${o}</span></button>`).join('')+(done?'':`<button id="qshow" style="margin-top:4px">Cevabı göster</button>`);
+ const f=$('qf');f.hidden=!done;
+ if(done){f.className='note ans '+(a===q[2]?'ok':a===-1?'':'bad');
+  f.innerHTML=`<b style="font-size:18px">${a===q[2]?'Doğru. ':a===-1?'':'Yanlış. '}Doğru yanıt: ${L[q[2]]}) ${q[1][q[2]]}</b><h4>Açıklama</h4><p>${q[3]}</p><h4>Diğer şıklar neden yanlış?</h4><p>${q[4]}</p><h4>Akılda tut</h4><p>${q[5]}</p>`}
+ $('qd').innerHTML=Q.map((x,i)=>`<button class="${qa[i]===undefined||qa[i]===-1?'':qa[i]===x[2]?'r':'w'}" aria-pressed="${i===qi}" data-j="${i}">${i+1}</button>`).join('');
+ $('qp').disabled=qi===0;$('qx').disabled=qi===Q.length-1;
+ const r=$('qres');r.hidden=n<Q.length;if(n===Q.length)r.innerHTML=`<b>Sınav tamamlandı: ${score} / ${Q.length}</b> (%${Math.round(score/Q.length*100)}). ${score>=16?'Çok iyi.':score>=12?'İyi; yanlış yaptığınız soruların açıklamalarını tekrar okuyun.':'Kataloğu ve algoritmayı tekrar gözden geçirin.'}`;
+ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{qa[qi]=+b.dataset.q;store.set('qa2',qa);quiz()});
+ const sh=$('qshow');if(sh)sh.onclick=()=>{qa[qi]=-1;store.set('qa2',qa);quiz()};
+ document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{qi=+b.dataset.j;store.set('qi',qi);quiz()})}
+$('qp').onclick=()=>{if(qi>0){qi--;store.set('qi',qi);quiz()}};
+$('qx').onclick=()=>{if(qi<Q.length-1){qi++;store.set('qi',qi);quiz()}};
+let armed=false;$('qr').onclick=()=>{if(!armed){armed=true;$('qr').textContent='Emin misiniz? Tekrar tıklayın';return}armed=false;$('qr').textContent='Sınavı sıfırla';qa={};qi=0;store.set('qa2',qa);store.set('qi',0);quiz()};
+
+$('keyL').innerHTML=Q.map(q=>`<li style="margin-bottom:14px"><b>${q[0]}</b><br><span class="tag ok" style="margin:6px 0">Doğru yanıt: ${L[q[2]]}) ${q[1][q[2]]}</span><br>${q[3]}<br><span style="color:var(--mute)"><b>Diğer şıklar:</b> ${q[4]}</span><br><i>Akılda tut: ${q[5]}</i></li>`).join('');
+
+/* ---------- init ---------- */
+upd();pumps();drawLS();drawNode();organs('all');setView('h');usg();cards();algo();verdict();skor();quiz();
+}
+</script>
+</body>
+</html>
