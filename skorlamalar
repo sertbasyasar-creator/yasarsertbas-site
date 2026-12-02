@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skorlamalar | Prof. Dr. Yaşar Sertbaş</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    /* Skorlamalar sayfasına özel stiller */
+    .scores-intro-note {
+      margin-top: 2rem;
+      padding: 1rem 1.25rem;
+      background: var(--navy-50);
+      border: 1px solid var(--navy-100);
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      color: var(--text);
+    }
+
+    .score-card__tag {
+      display: inline-block;
+      margin-bottom: 0.75rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      background: var(--navy-50);
+      border: 1px solid var(--navy-200);
+      color: var(--navy-700);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      width: fit-content;
+    }
+
+    .score-card__btn {
+      margin-top: auto;
+      align-self: flex-start;
+    }
+
+    /* Araç açıldığında üstte çıkan geçiş çubuğu */
+    .score-toolbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding-block: 0.85rem;
+    }
+
+    .score-toolbar__inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .score-toolbar__group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tool-btn {
+      padding: 0.5rem 1.05rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-strong);
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .tool-btn:hover {
+      border-color: var(--navy-500);
+      color: var(--navy-700);
+    }
+
+    .tool-btn.is-active {
+      background: var(--navy-700);
+      border-color: var(--navy-700);
+      color: #fff;
+    }
+
+    .tool-btn--back {
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .tool-btn--ext {
+      font-size: 0.82rem;
+      color: var(--navy-700);
+      text-decoration: none;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--navy-200);
+      background: var(--navy-50);
+      font-weight: 500;
+    }
+
+    .tool-btn--ext:hover {
+      background: var(--navy-100);
+    }
+
+    .score-frame {
+      width: 100%;
+      min-height: 760px;
+      border: none;
+      display: block;
+      background: var(--bg);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <span class="brand__name">Prof. Dr. Yaşar Sertbaş</span>
+        <span class="brand__role">İç Hastalıkları Uzmanı</span>
+      </a>
+      <button class="nav__toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Menüyü aç/kapat">
+        <span></span>
+      </button>
+      <nav class="nav__menu" id="primary-nav">
+        <ul>
+          <li><a href="index.html">Anasayfa</a></li>
+          <li><a href="hakkinda.html">Hakkında</a></li>
+          <li><a href="yayinlar.html">Yayınlanmış Çalışmalar</a></li>
+          <li><a href="indirilebilir.html">İndirilebilir Çalışmalar</a></li>
+          <li><a href="lenfadenopatiler.html">Lenfadenopatiler</a></li>
+          <li><a href="skorlamalar.html" class="is-active">Skorlamalar</a></li>
+          <li><a href="iletisim.html" class="nav__cta">İletişim</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- İLK AÇILIŞ: AÇIKLAMA VE SKOR SEÇİM EKRANI -->
+    <div id="scores-intro">
+      <section class="page-header">
+        <div class="container">
+          <p class="eyebrow">Klinik Araçlar</p>
+          <h1>Klinik Risk Skorlamaları</h1>
+          <p class="lead">
+            İç hastalıkları ve hepatoloji pratiğinde kullanılan etkileşimli risk hesaplama ve değerlendirme araçları.
+            Çalıştırmak istediğiniz skorlamayı aşağıdan seçebilirsiniz.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="card-grid">
+            <article class="card">
+              <span class="score-card__tag">Hepatoloji · 7 Skor</span>
+              <h2 class="card__title" style="font-size: 1.35rem;">Karaciğer Risk Skorlaması</h2>
+              <p class="card__text">
+                FIB-4, NFS, APRI, BARD, Child–Pugh, MELD/MELD-Na ve ALBI skorlarını tek ekranda hesaplayın.
+                Canlı karaciğer modeli, hazır olgu örnekleri ve her skor için özet konu anlatımı içerir.
+              </p>
+              <button type="button" class="btn btn--primary score-card__btn" data-open-score="karaciger">
+                Karaciğer Risk Skorlamasını Aç
+              </button>
+            </article>
+
+            <article class="card">
+              <span class="score-card__tag">Ultrasonografi · Morfoloji</span>
+              <h2 class="card__title" style="font-size: 1.35rem;">Lenf Nodu Risk Skorlaması</h2>
+              <p class="card__text">
+                Lenf nodunda kısa ve uzun eksen oranını, Solbiati indeksini, ekojen hilus görünümünü ve
+                malignite açısından şekil bulgusunu etkileşimli B-mod USG çizimi üzerinde değerlendirin.
+              </p>
+              <button type="button" class="btn btn--primary score-card__btn" data-open-score="lenfnodu">
+                Lenf Nodu Risk Skorlamasını Aç
+              </button>
+            </article>
+          </div>
+
+          <p class="scores-intro-note">
+            <strong>Bilgilendirme:</strong> Bu araçlar eğitim ve klinik değerlendirmeye destek amaçlıdır;
+            girilen değerler yalnızca tarayıcınızda işlenir ve sunucuya kaydedilmez.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- AKTİF SKORLAMA ALANI (BUTONA BASINCA AÇILIR) -->
+    <div id="scores-workspace" hidden>
+      <div class="score-toolbar">
+        <div class="container score-toolbar__inner">
+          <div class="score-toolbar__group">
+            <button type="button" class="tool-btn tool-btn--back" id="btn-back">
+              ← Tüm Skorlamalar
+            </button>
+            <button type="button" class="tool-btn" data-open-score="karaciger">
+              Karaciğer Risk Skorlaması
+            </button>
+            <button type="button" class="tool-btn" data-open-score="lenfnodu">
+              Lenf Nodu Risk Skorlaması
+            </button>
+          </div>
+          <a href="#" id="btn-external" class="tool-btn--ext" target="_blank" rel="noopener noreferrer">
+            Ayrı Sekmede Aç ↗
+          </a>
+        </div>
+      </div>
+
+      <iframe
+        id="score-frame"
+        class="score-frame"
+        title="Seçili Skorlama Aracı"
+        src="about:blank">
+      </iframe>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>© <span id="yil"></span> Prof. Dr. Yaşar Sertbaş. Tüm hakları saklıdır.</p>
+      <nav>
+        <ul>
+          <li><a href="hakkinda.html">Hakkında</a></li>
+          <li><a href="yayinlar.html">Yayınlar</a></li>
+          <li><a href="indirilebilir.html">İndirilebilir</a></li>
+          <li><a href="lenfadenopatiler.html">Lenfadenopatiler</a></li>
+          <li><a href="skorlamalar.html">Skorlamalar</a></li>
+          <li><a href="iletisim.html">İletişim</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script>
+    (function () {
+      // İleride yeni skor HTML'i eklediğinizde sadece buraya yeni satır eklersiniz
+      const SCORES = {
+        karaciger: {
+          src: 'skorlar/karaciger-risk.html',
+          title: 'Karaciğer Risk Skorlaması'
+        },
+        lenfnodu: {
+          src: 'skorlar/lenfnodu-risk.html',
+          title: 'Lenf Nodu Risk Skorlaması'
+        }
+      };
+
+      const introEl = document.getElementById('scores-intro');
+      const workspaceEl = document.getElementById('scores-workspace');
+      const frameEl = document.getElementById('score-frame');
+      const backBtn = document.getElementById('btn-back');
+      const extBtn = document.getElementById('btn-external');
+      const scoreButtons = document.querySelectorAll('[data-open-score]');
+
+      let resizeObserver = null;
+
+      function syncIframeHeight() {
+        try {
+          const doc = frameEl.contentWindow && frameEl.contentWindow.document;
+          if (!doc || !doc.body) return;
+          const height = Math.max(
+            doc.documentElement.scrollHeight,
+            doc.body.scrollHeight,
+            760
+          );
+          frameEl.style.height = height + 'px';
+        } catch (e) {
+          frameEl.style.height = '1200px';
+        }
+      }
+
+      function openScore(key) {
+        const item = SCORES[key];
+        if (!item) return;
+
+        introEl.hidden = true;
+        workspaceEl.hidden = false;
+
+        scoreButtons.forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.dataset.openScore === key);
+        });
+
+        extBtn.href = item.src;
+        frameEl.title = item.title;
+        frameEl.style.height = '760px';
+        frameEl.src = item.src;
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function closeScore() {
+        if (resizeObserver) {
+          resizeObserver.disconnect();
+          resizeObserver = null;
+        }
+        frameEl.src = 'about:blank';
+        workspaceEl.hidden = true;
+        introEl.hidden = false;
+        scoreButtons.forEach(function (btn) {
+          btn.classList.remove('is-active');
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      frameEl.addEventListener('load', function () {
+        if (frameEl.getAttribute('src') === 'about:blank') return;
+        syncIframeHeight();
+        try {
+          const doc = frameEl.contentWindow.document;
+          if (window.ResizeObserver && doc.body) {
+            if (resizeObserver) resizeObserver.disconnect();
+            resizeObserver = new ResizeObserver(syncIframeHeight);
+            resizeObserver.observe(doc.body);
+          }
+        } catch (e) {}
+      });
+
+      scoreButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openScore(btn.dataset.openScore);
+        });
+      });
+
+      backBtn.addEventListener('click', closeScore);
+
+      // URL'de ?arac=karaciger veya ?arac=lenfnodu varsa doğrudan o skor açılsın
+      const params = new URLSearchParams(window.location.search);
+      const initial = params.get('arac');
+      if (initial && SCORES[initial]) {
+        openScore(initial);
+      }
+    })();
+  </script>
+</body>
+</html>
