@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karaciğer Risk Skorları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: klinik ders notu — sakin, kesin, öğretici
+   IDEA: hepatoloji vizitinde kullanılan cep kartı + canlı karaciğer modeli
+   PICTURE: girilen değerlerle fibrozdan sirozа değişen büyük karaciğer çizimi
+   COLOUR and TYPE: koyu bordo karaciğer tonu baskın, beyaz zemin, risk için yeşil/amber/kırmızı; Manrope + Inter
+   LAYOUT: bordo bant içinde giriş paneli + model, altta 7 skor kartı, ardından konu anlatımı */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#140a0d);--ink:light-dark(#1d1416,#f3e9eb);--mute:light-dark(#6b5a5e,#b9a6ab);
+--band:light-dark(#6d1a2a,#2a0d14);--bandInk:#fff;--card:light-dark(#ffffff,#1f1115);--soft:light-dark(#f7eef0,#22131a);
+--line:light-dark(#ead9dd,#3a2329);--acc:light-dark(#8e2a3a,#e8889a);
+--lo:#2f8f5b;--mid:#d08a12;--hi:#c43a2f;--crit:#7b1e2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}h2{font-size:clamp(26px,3.2vw,34px);font-weight:800;margin-bottom:14px}h3{font-size:20px;font-weight:700}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:var(--bandInk)}.top p.lead{max-width:62ch;opacity:.9;margin:10px 0 4px}.by{font-size:14px;opacity:.8}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;margin-top:26px}
+.panel{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;box-shadow:0 18px 40px #0003}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.presets button,.seg label{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:9px 14px;min-height:40px;cursor:pointer}
+.presets .reset{background:transparent;border:1.5px solid var(--acc);color:var(--acc);font-weight:600}.presets .reset:hover{background:var(--acc);color:#fff}
+.presets button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+.f label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+.f input{width:100%;font:500 16px Inter,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,button:focus-visible,.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg input{position:absolute;opacity:0}.seg label:has(input:checked){background:var(--acc);color:#fff;border-color:var(--acc)}
+.chk{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:15px}.chk label{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.model{display:flex;flex-direction:column;gap:12px}
+.fig{position:relative;min-height:300px;background:radial-gradient(120% 90% at 50% 30%,#ffffff22,transparent 70%);border-radius:18px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.stage{font:700 22px Manrope,sans-serif}.stagep{opacity:.88;margin:4px 0 0;font-size:15px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chip{background:#ffffff14;border:1px solid #ffffff2a;border-radius:12px;padding:8px 10px}
+.chip b{display:block;font:800 20px Manrope,sans-serif;white-space:nowrap}.chip span{font-size:13px;opacity:.85}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card)}
+.card .v{font:800 clamp(30px,4vw,40px) Manrope,sans-serif;white-space:nowrap}
+.card .tag{display:inline-block;font:600 13px Inter;color:#fff;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:8px}
+.card p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.gauge{position:relative;height:12px;border-radius:6px;overflow:hidden;display:flex;margin:14px 0 4px}
+.gauge i{height:100%}.gw{position:relative}
+.mk{position:absolute;top:-5px;width:4px;height:22px;background:var(--ink);border-radius:2px;transform:translateX(-50%);transition:left .5s cubic-bezier(.3,1.4,.5,1)}
+.ticks{position:relative;height:18px;font-size:12px;color:var(--mute)}.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:20px}.nav a{flex:none;color:var(--acc);text-decoration:none;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+@media(min-width:900px){.nav{position:sticky;top:0;background:var(--bg);z-index:2;padding-top:10px}}
+.topic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:28px 0;border-top:1px solid var(--line)}
+.topic p,.topic li{max-width:68ch}.topic ul{padding-left:20px;margin:8px 0}
+.formula{background:var(--soft);border-radius:12px;padding:12px 14px;font:500 15px/1.6 Inter;overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}th{font-weight:600;color:var(--mute);font-size:13px}
+.spec{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;text-align:center;font-size:14px}.spec svg{width:100%;height:auto}
+.algo{display:grid;gap:10px}.algo div{border-radius:12px;padding:12px 14px;color:#fff}
+.note{font-size:14px;color:var(--mute)}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media(max-width:900px){.hero,.topic{grid-template-columns:minmax(0,1fr)}.model{order:-1}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.row2{grid-template-columns:minmax(0,1fr)}.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:220px}.spec{grid-template-columns:repeat(3,minmax(0,1fr))}table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Karaciğer risk skorları</h1>
+<p class="lead">Fibrozis ve siroz skorlarını tek ekranda hesaplayın, her skorun ne ölçtüğünü ve nasıl yorumlandığını öğrenin. Değerleri değiştirdikçe karaciğer modeli ve tüm skorlar anında güncellenir.</p>
+<div class="by">Prof. Dr. Yaşar Sertbaş · Eğitim materyali</div>
+
+<div class="hero">
+<form class="panel" id="frm" autocomplete="off">
+<div class="presets"><div class="presets" id="presets" style="margin:0"></div><button type="button" id="reset" class="reset">↺ Sıfırla</button></div>
+<div class="grid" id="inputs"></div>
+<div class="row2">
+ <div class="f"><label>Assit</label><div class="seg" id="asc"></div></div>
+ <div class="f"><label>Hepatik ensefalopati</label><div class="seg" id="he"></div></div>
+</div>
+<div class="chk">
+ <label><input type="checkbox" id="dm"> IFG / Diyabet var</label>
+ <label><input type="checkbox" id="dial"> Diyaliz (haftada ≥2)</label>
+</div>
+<p class="note" style="margin:10px 0 0">Birimler: AST/ALT U/L · Trombosit ×10³/µL · Bilirubin ve kreatinin mg/dL · Albümin g/dL · Na mmol/L</p>
+</form>
+
+<div class="model">
+ <div class="fig" id="fig"><svg id="liver" viewBox="0 0 420 280" role="img" aria-label="Karaciğer modeli"></svg></div>
+ <div><div class="stage" id="stage"></div><p class="stagep" id="stagep"></p></div>
+ <div class="chips" id="chips"></div>
+</div>
+</div>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2>Skor sonuçları</h2>
+<p class="note" style="margin-top:-6px">Her çubuk skorun kesim değerlerini gösterir; siyah işaret hastanın yerini belirtir.</p>
+<div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Konu anlatımı</h2>
+<nav class="nav" aria-label="Bölümler">
+<a href="#temel">Temel kavramlar</a><a href="#algoritma">Klinik yaklaşım</a><a href="#fib4">FIB-4</a><a href="#nfs">NFS</a><a href="#apri">APRI</a><a href="#bard">BARD</a><a href="#cp">Child-Pugh</a><a href="#meld">MELD</a><a href="#albi">ALBI</a>
+</nav>
+
+<article class="topic" id="temel">
+<div>
+<h3>Fibrozis neden önemli?</h3>
+<p>Kronik karaciğer hasarında (viral hepatit, alkol, metabolik disfonksiyonla ilişkili yağlı karaciğer hastalığı – MASLD, eski adıyla NAFLD) hepatik yıldız hücreleri aktive olur ve hücre dışı matrikse kollajen birikir. Bu süreç <b>fibrozis</b>tir. Fibrozis evresi, karaciğere bağlı mortalitenin en güçlü tek belirleyicisidir; steatozun derecesinden çok daha önemlidir.</p>
+<p>Evreleme klasik olarak biyopside METAVIR sistemiyle yapılır: <b>F0</b> fibrozis yok, <b>F1</b> portal fibrozis, <b>F2</b> anlamlı fibrozis, <b>F3</b> ileri (köprüleşme) fibrozis, <b>F4</b> siroz. Biyopsi invazivdir, örnekleme hatası taşır ve tekrarlanması zordur; bu yüzden rutin kanda bakılan parametrelerden türetilmiş <b>noninvaziv skorlar</b> geliştirilmiştir.</p>
+</div>
+<div>
+<div class="spec" id="spec"></div>
+<table>
+<tr><th>Grup</th><th>Skorlar</th><th>Soru</th></tr>
+<tr><td>Fibrozis skorları</td><td>FIB-4, NFS, APRI, BARD</td><td>Hastada ileri fibrozis / siroz var mı?</td></tr>
+<tr><td>Siroz şiddeti ve prognoz</td><td>Child-Pugh, MELD (MELD-Na), ALBI</td><td>Siroz ne kadar ağır, sağkalım ve nakil önceliği nedir?</td></tr>
+</table>
+</div>
+</article>
+
+<article class="topic" id="algoritma">
+<div>
+<h3>Klinik yaklaşım: iki basamaklı değerlendirme</h3>
+<p>Güncel kılavuzlar (AASLD 2023, EASL–EASD–EASO 2024) risk grubundaki hastalarda (tip 2 diyabet, obezite, metabolik sendrom, ALT yüksekliği) ilk basamakta <b>FIB-4</b> önerir. Fibrozis skorları en güçlü yönlerini <b>dışlamada</b> gösterir: düşük skorun negatif prediktif değeri %90’ın üzerindedir, yüksek skorun pozitif prediktif değeri ise daha sınırlıdır.</p>
+<ul><li>Gri zondaki hastalar ikinci basamak testlere yönlendirilir: titreşim kontrollü geçici elastografi (VCTE/FibroScan) veya ELF testi.</li>
+<li>Skorlar hastalık takibinde de kullanılır; düşük riskli hastada 1–3 yılda bir tekrarlanır.</li></ul>
+</div>
+<div class="algo">
+<div style="background:var(--lo)"><b>FIB-4 &lt; 1,30</b> (≥65 yaşta &lt; 2,0) — ileri fibrozis olası değil. Birinci basamakta yaşam tarzı ve metabolik risk yönetimi; 1–3 yılda bir tekrar.</div>
+<div style="background:var(--mid)"><b>FIB-4 1,30 – 2,67</b> — belirsiz. Elastografi (LSM &lt;8 kPa düşük, 8–12 belirsiz, &gt;12 kPa yüksek risk) veya ELF.</div>
+<div style="background:var(--hi)"><b>FIB-4 &gt; 2,67</b> — ileri fibrozis olası. Hepatoloji sevki, siroz açısından değerlendirme, HCC ve varis taraması.</div>
+</div>
+</article>
+
+<div id="topics"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p style="margin:0">Bu sayfa eğitim amaçlıdır; klinik karar tek başına skorlara dayandırılmamalı, hasta öykü, muayene ve görüntüleme ile birlikte değerlendirilmelidir. Hesaplamalar Excel kaynağındaki formüllerin standart literatür tanımlarına göre düzeltilmiş hâlidir (MELD’de doğal logaritma, ALBI’de µmol/L ve g/L dönüşümü, Child-Pugh’ta assit ve ensefalopati).</p>
+<p style="margin:8px 0 0">Prof. Dr. Yaşar Sertbaş</p>
+</div></footer>
+
+<script>
+{
+const C={lo:'#2f8f5b',mid:'#d08a12',hi:'#c43a2f',crit:'#7b1e2b'};
+const F=[['age','Yaş',50],['ast','AST',50],['alt','ALT',20],['plt','Trombosit',250],['bmi','BMI (kg/m²)',25],['bili','Bilirubin',2],['alb','Albümin',3],['inr','INR',2],['cr','Kreatinin',3],['na','Sodyum',137],['uln','AST üst sınır',40]];
+const ASC=['Yok','Hafif','Orta–ağır'],HE=['Yok','Evre 1–2','Evre 3–4'];
+const PRE={
+ 'Excel örneği':{age:50,ast:50,alt:20,plt:250,bmi:25,bili:2,alb:3,inr:2,cr:3,na:137,uln:40,dm:1,dial:0,asc:0,he:0},
+ 'Sağlıklı genç':{age:32,ast:22,alt:25,plt:260,bmi:23,bili:.7,alb:4.5,inr:1,cr:.8,na:140,uln:40,dm:0,dial:0,asc:0,he:0},
+ 'MASLD + diyabet':{age:58,ast:48,alt:52,plt:165,bmi:33,bili:.9,alb:4.1,inr:1.05,cr:.9,na:139,uln:40,dm:1,dial:0,asc:0,he:0},
+ 'Kompanse siroz':{age:62,ast:78,alt:55,plt:92,bmi:29,bili:1.6,alb:3.4,inr:1.4,cr:1,na:136,uln:40,dm:1,dial:0,asc:0,he:0},
+ 'Dekompanse siroz':{age:56,ast:96,alt:48,plt:68,bmi:26,bili:4.2,alb:2.6,inr:2.1,cr:1.8,na:129,uln:40,dm:0,dial:0,asc:2,he:1}};
+const $=id=>document.getElementById(id);
+$('inputs').innerHTML=F.map(([k,l])=>`<div class="f"><label for="${k}">${l}</label><input id="${k}" type="number" step="any" inputmode="decimal"></div>`).join('');
+const seg=(id,arr)=>$(id).innerHTML=arr.map((t,i)=>`<label><input type="radio" name="${id}" value="${i}"><span>${t}</span></label>`).join('');
+seg('asc',ASC);seg('he',HE);
+$('presets').innerHTML=Object.keys(PRE).map(n=>`<button type="button" data-p="${n}">${n}</button>`).join('');
+
+function setVals(o){F.forEach(([k])=>$(k).value=o[k]);$('dm').checked=!!o.dm;$('dial').checked=!!o.dial;
+ document.querySelector(`input[name=asc][value="${o.asc||0}"]`).checked=true;document.querySelector(`input[name=he][value="${o.he||0}"]`).checked=true}
+function getVals(){const o={};F.forEach(([k])=>o[k]=parseFloat($(k).value));o.dm=$('dm').checked?1:0;o.dial=$('dial').checked?1:0;
+ o.asc=+document.querySelector('input[name=asc]:checked').value;o.he=+document.querySelector('input[name=he]:checked').value;return o}
+
+const ok=x=>Number.isFinite(x);
+const fmt=(x,d)=>ok(x)?x.toFixed(d).replace('.',','):'—';
+function calc(v){
+ const r={};
+ // FIB-4
+ r.fib4=v.age*v.ast/(v.plt*Math.sqrt(v.alt));
+ const lowCut=v.age>=65?2.0:1.3;
+ r.fib4c=r.fib4<lowCut?0:r.fib4<=2.67?1:2;
+ // NFS
+ r.nfs=-1.675+0.037*v.age+0.094*v.bmi+1.13*v.dm+0.99*(v.ast/v.alt)-0.013*v.plt-0.66*v.alb;
+ r.nfsc=r.nfs<-1.455?0:r.nfs<=0.676?1:2;
+ // APRI
+ r.apri=(v.ast/v.uln)*100/v.plt;
+ r.apric=r.apri<0.5?0:r.apri<=1.5?1:2;
+ // BARD
+ r.bard=(v.bmi>=28?1:0)+(v.ast/v.alt>=0.8?2:0)+v.dm;
+ r.bardc=r.bard<=1?0:2;
+ // Child-Pugh
+ const pb=v.bili<2?1:v.bili<=3?2:3, pa=v.alb>3.5?1:v.alb>=2.8?2:3, pi=v.inr<1.7?1:v.inr<=2.3?2:3;
+ r.cpParts=[pb,pa,pi,v.asc+1,v.he+1];
+ r.cp=r.cpParts.reduce((a,b)=>a+b,0);
+ r.cpc=r.cp<=6?0:r.cp<=9?1:2;r.cpClass='ABC'[r.cpc];
+ // MELD (UNOS) + MELD-Na
+ const b=Math.max(1,v.bili),i=Math.max(1,v.inr),c=v.dial?4:Math.min(4,Math.max(1,v.cr));
+ let m=3.78*Math.log(b)+11.2*Math.log(i)+9.57*Math.log(c)+6.43;
+ m=Math.min(40,Math.round(m*10)/10);r.meld=Math.round(m);
+ let mn=r.meld;
+ if(ok(v.na)&&r.meld>11){const na=Math.min(137,Math.max(125,v.na));mn=r.meld+1.32*(137-na)-0.033*r.meld*(137-na)}
+ r.meldna=Math.min(40,Math.round(mn));
+ r.meldc=r.meldna<10?0:r.meldna<20?1:r.meldna<30?2:3;
+ // ALBI
+ r.albi=0.66*Math.log10(v.bili*17.1)-0.085*(v.alb*10);
+ r.albic=r.albi<=-2.6?0:r.albi<=-1.39?1:2;
+ if(![v.bili,v.alb,v.inr].every(ok)){r.cp=NaN}
+ if(![v.bmi,v.ast,v.alt].every(ok)){r.bard=NaN}
+ if(!ok(r.meld)){r.meld=NaN;r.meldna=NaN}
+ [['fib4','fib4c'],['nfs','nfsc'],['apri','apric'],['bard','bardc'],['cp','cpc'],['meldna','meldc'],['albi','albic']].forEach(([a,b])=>{if(!ok(r[a]))r[b]=0});
+ r.cpClass='ABC'[r.cpc];
+ return r}
+
+const CK=[C.lo,C.mid,C.hi,C.crit];
+const SC=[
+ {k:'fib4',n:'FIB-4',d:2,min:0,max:5,cuts:v=>[v.age>=65?2:1.3,2.67],lab:['Düşük risk','Belirsiz (gri zon)','Yüksek risk'],
+  txt:(r,v)=>r.fib4c==0?'İleri fibrozis olası değil (NPV yüksek).':r.fib4c==1?'İleri fibrozis dışlanamıyor; elastografi önerilir.':'İleri fibrozis / siroz olası; hepatoloji değerlendirmesi.'},
+ {k:'nfs',n:'NAFLD fibrozis skoru',d:3,min:-4,max:3,cuts:()=>[-1.455,0.676],lab:['F3–F4 olası değil','Belirsiz','F3–F4 olası'],
+  txt:r=>r.nfsc==0?'İleri fibrozis olasılığı düşük.':r.nfsc==1?'Gri zon; ikinci basamak test gerekir.':'İleri fibrozis olasılığı yüksek.'},
+ {k:'apri',n:'APRI',d:2,min:0,max:3,cuts:()=>[0.5,1.5],lab:['Düşük','Orta','Yüksek'],
+  txt:r=>r.apric==0?'Anlamlı fibrozis olasılığı düşük.':r.apric==1?'Orta risk; ek test ile değerlendirin.':'Belirgin fibrozis / siroz riski yüksek (WHO: >2 siroz lehine).'},
+ {k:'bard',n:'BARD',d:0,min:0,max:4,cuts:()=>[1.5],lab:['Düşük risk','Yüksek risk'],cols:[C.lo,C.hi],
+  txt:r=>r.bardc==0?'0–1 puan: ileri fibrozis için NPV ~%96.':'2–4 puan: ileri fibrozis riski artmış (PPV düşük, doğrulama gerekir).'},
+ {k:'cp',n:'Child-Pugh',d:0,min:5,max:15,cuts:()=>[6.5,9.5],lab:['Sınıf A','Sınıf B','Sınıf C'],
+  txt:r=>['İyi kompanse; 1 yıl sağkalım ~%100, 2 yıl ~%85.','Belirgin fonksiyon kaybı; 1 yıl ~%80, 2 yıl ~%60.','Dekompanse; 1 yıl ~%45, 2 yıl ~%35. Nakil değerlendirmesi.'][r.cpc],
+  extra:r=>`Puanlar — bilirubin ${r.cpParts[0]}, albümin ${r.cpParts[1]}, INR ${r.cpParts[2]}, assit ${r.cpParts[3]}, ensefalopati ${r.cpParts[4]}`},
+ {k:'meldna',n:'MELD-Na',d:0,min:6,max:40,cuts:()=>[10,20,30],lab:['Hafif','Orta','Ağır','Çok ağır'],
+  txt:r=>['3 aylık mortalite ~%2.','3 aylık mortalite ~%6.','3 aylık mortalite ~%20.','3 aylık mortalite %50’nin üzerinde; acil nakil listesi.'][r.meldc],
+  extra:r=>`Klasik MELD: ${r.meld}`},
+ {k:'albi',n:'ALBI',d:2,min:-4,max:0,cuts:()=>[-2.6,-1.39],lab:['Derece 1','Derece 2','Derece 3'],
+  txt:r=>['Karaciğer fonksiyonu iyi korunmuş.','Orta düzey fonksiyon kaybı.','Belirgin fonksiyon kaybı; prognoz kötü.'][r.albic]}];
+const catOf=(s,r)=>({fib4:r.fib4c,nfs:r.nfsc,apri:r.apric,bard:r.bardc==2?1:0,cp:r.cpc,meldna:r.meldc,albi:r.albic})[s.k];
+const colOf=(s,c)=>(s.cols||CK)[c];
+
+function card(s,r,v){
+ const val=r[s.k],cuts=s.cuts(v),c=catOf(s,r),col=colOf(s,c);
+ const pos=x=>Math.max(0,Math.min(100,(x-s.min)/(s.max-s.min)*100));
+ const edges=[s.min,...cuts,s.max];
+ const zones=edges.slice(1).map((e,i)=>`<i style="width:${pos(e)-pos(edges[i])}%;background:${colOf(s,i)}"></i>`).join('');
+ return `<div class="card"><h3>${s.n}</h3>
+ <div style="margin-top:6px"><span class="v">${ok(val)?fmt(val,s.d):'—'}</span>${ok(val)?`<span class="tag" style="background:${col}">${s.lab[c]}</span>`:''}</div>
+ <div class="gw"><div class="gauge">${zones}</div><div class="mk" style="left:${ok(val)?pos(val):0}%"></div></div>
+ <div class="ticks">${cuts.map(x=>`<span style="left:${pos(x)}%">${fmt(x,s.d||(Number.isInteger(x)?0:2))}</span>`).join('')}</div>
+ <p>${ok(val)?s.txt(r,v):'Eksik değer girin.'}</p>${s.extra&&ok(val)?`<p style="font-size:13px">${s.extra(r)}</p>`:''}</div>`}
+
+/* Karaciğer çizimi */
+const LP='M28 112C34 58 104 26 196 30C272 33 346 44 392 70C410 80 404 100 380 110C326 134 268 168 206 210C164 238 112 254 74 238C36 222 20 170 28 112Z';
+function liverSVG(st,small){
+ const fill=['#b5465a','#a5485a','#8f4a4f','#8a6a3c'][st],fill2=['#7e2234','#73283a','#5f2c31','#5c4524'][st];
+ let strands='',nod='';
+ if(st>=1){const n=st==1?5:10;for(let k=0;k<n;k++){const x=60+k*31,y=70+((k*37)%90);strands+=`<path d="M${x} ${y}q${18} ${-14} ${36} ${4}t${30} ${10}" stroke="#f4d7c6" stroke-opacity="${st==1?.35:.6}" stroke-width="${st==1?2:3}" fill="none" stroke-linecap="round"/>`}}
+ if(st==3){for(let k=0;k<26;k++){const x=55+(k*53)%300,y=60+(k*41)%140;nod+=`<circle cx="${x}" cy="${y}" r="${9+(k%3)*3}" fill="${fill2}" opacity=".45"/>`}}
+ const sc=st==3?.9:1;
+ return `<defs><radialGradient id="g${st}${small?'s':''}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="${fill}" stop-opacity="0"/></radialGradient>
+ <clipPath id="c${st}${small?'s':''}"><path d="${LP}"/></clipPath></defs>
+ <ellipse cx="210" cy="258" rx="170" ry="14" fill="#000" opacity=".18"/>
+ <g transform="translate(210 140) scale(${sc}) translate(-210 -140)">
+ <path d="${LP}" fill="${fill}"/>
+ <g clip-path="url(#c${st}${small?'s':''})">${nod}<path d="M40 190C120 230 260 200 400 90L420 300H0Z" fill="${fill2}" opacity=".55"/>${strands}</g>
+ <path d="${LP}" fill="url(#g${st}${small?'s':''})"/>
+ <path d="M246 38C236 90 226 140 214 196" stroke="${fill2}" stroke-width="3" fill="none" opacity=".7"/>
+ <ellipse cx="180" cy="206" rx="20" ry="12" fill="#5d8a3a" transform="rotate(-20 180 206)"/>
+ <path d="${LP}" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/></g>`}
+const STG=[['Sağlıklı görünüm','Fibrozis skorları düşük risk aralığında; karaciğer dokusu korunmuş kabul edilir.'],
+ ['Belirsiz fibrozis riski','En az bir fibrozis skoru gri zonda. Elastografi ile netleştirilmesi önerilir.'],
+ ['İleri fibrozis olası','Fibrozis skorlarından en az biri yüksek risk gösteriyor; köprüleşme fibrozisi veya erken siroz düşünülmeli.'],
+ ['Siroz – fonksiyon kaybı','Child-Pugh B/C veya MELD-Na ≥20: nodüler, küçülmüş karaciğer; prognoz skorları ön plandadır.']];
+$('spec').innerHTML=[['F0','Normal',0],['F1–F2','Hafif fibrozis',1],['F3','İleri fibrozis',2],['F4','Siroz',3]].map(([a,b,s])=>`<div><svg viewBox="0 0 420 280" aria-hidden="true">${liverSVG(s,true)}</svg><b>${a}</b><br><span class="note">${b}</span></div>`).join('');
+$('spec').style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
+
+function render(){
+ const v=getVals(),r=calc(v);
+ try{localStorage.setItem('krs',JSON.stringify(v))}catch(e){}
+ let st=Math.max(r.fib4c,r.nfsc,r.apric);if(r.cpc>=1||r.meldna>=20)st=3;
+ $('liver').innerHTML=liverSVG(st,false);
+ const any=[r.fib4,r.nfs,r.apri,r.cp,r.meldna].some(ok);
+ $('stage').textContent=any?STG[st][0]:'Değer bekleniyor';$('stagep').textContent=any?STG[st][1]:'Hasta değerlerini girin ya da hazır vakalardan birini seçin; skorlar anında hesaplanır.';
+ $('chips').innerHTML=SC.map(s=>{const c=catOf(s,r),val=r[s.k];return `<div class="chip"><span><i class="dot" style="background:${colOf(s,c)}"></i>${s.n.replace('NAFLD fibrozis skoru','NFS')}</span><b>${ok(val)?fmt(val,s.d):'—'}${s.k=='cp'&&ok(val)?' · '+r.cpClass:''}</b></div>`}).join('');
+ $('cards').innerHTML=SC.map(s=>card(s,r,v)).join('');
+ document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',JSON.stringify(PRE[b.dataset.p])===JSON.stringify(v)));
+}
+$('frm').addEventListener('input',render);
+$('frm').addEventListener('submit',e=>e.preventDefault());
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setVals(PRE[b.dataset.p]);render()});
+$('reset').addEventListener('click',()=>{
+ setVals({uln:40,dm:0,dial:0,asc:0,he:0});F.forEach(([k])=>{if(k!=='uln')$(k).value=''});
+ try{localStorage.removeItem('krs')}catch(e){}
+ render();$('age').focus()});
+let saved=null;try{saved=JSON.parse(localStorage.getItem('krs'))}catch(e){}
+setVals(saved&&ok(saved.age)?saved:PRE['Excel örneği']);render();
+
+/* Skor konu anlatımları */
+const T=[
+ ['fib4','FIB-4 (Fibrosis-4)','HCV/HIV koenfeksiyonunda geliştirildi (Sterling, 2006); bugün MASLD dahil tüm kronik karaciğer hastalıklarında birinci basamak tarama testidir.',
+  'FIB-4 = (Yaş × AST) / (Trombosit × √ALT)',
+  [['&lt; 1,30','İleri fibrozis olası değil (≥65 yaş için kesim 2,0)'],['1,30 – 2,67','Belirsiz; elastografi'],['&gt; 2,67','İleri fibrozis olası']],
+  'Yaş formülde doğrudan çarpan olduğu için 65 yaş üstünde yalancı yüksek, 35 yaş altında güvenilmez sonuç verir. Akut hepatit ve yoğun alkol kullanımında AST yüksekliği skoru şişirir.'],
+ ['nfs','NAFLD Fibrozis Skoru (NFS)','Angulo ve ark. (2007) tarafından yağlı karaciğer hastalarında ileri fibrozisi (F3–F4) ayırt etmek için geliştirildi. Metabolik bileşenleri (BMI, glukoz bozukluğu) içerir.',
+  'NFS = −1,675 + 0,037×Yaş + 0,094×BMI + 1,13×(IFG/DM: 1 ya da 0) + 0,99×(AST/ALT) − 0,013×Trombosit − 0,66×Albümin (g/dL)',
+  [['&lt; −1,455','F3–F4 olası değil'],['−1,455 – 0,676','Belirsiz'],['&gt; 0,676','F3–F4 olası']],
+  'Gri zonda kalan hasta oranı yüksektir (%30’a kadar). Obezite ve diyabet skoru yükselttiği için bu hastalarda yanlış pozitiflik sıktır. IFG/DM değişkeni yalnızca 0 veya 1 olabilir.'],
+ ['apri','APRI (AST/Trombosit Oranı İndeksi)','Wai ve ark. (2003) tarafından kronik hepatit C’de geliştirildi; DSÖ, kaynakları kısıtlı ortamlarda hepatit B ve C’de siroz taraması için önerir.',
+  'APRI = [(AST / AST üst normal sınırı) × 100] / Trombosit (×10³/µL)',
+  [['&lt; 0,5','Anlamlı fibrozis olasılığı düşük'],['0,5 – 1,5','Orta risk'],['&gt; 1,5','Yüksek risk (DSÖ: &gt;2,0 siroz lehine)']],
+  'Yalnızca iki parametre içerir; laboratuvarın AST üst sınırına bağımlıdır. Splenomegali, ITP veya kemik iliği baskılanmasında trombosit düşüklüğü skoru yanıltır.'],
+ ['bard','BARD skoru','Harrison ve ark. (2008); BMI, AST/ALT oranı (AAR) ve diyabetin baş harflerinden oluşur. Hesaplaması en basit fibrozis skorudur.',
+  'BMI ≥28 → 1 puan · AST/ALT ≥0,8 → 2 puan · Diyabet → 1 puan (toplam 0–4)',
+  [['0 – 1','Düşük risk; NPV ~%96'],['2 – 4','Yüksek risk; PPV ~%43']],
+  'Asıl değeri ileri fibrozisi dışlamaktır. Asya toplumlarında BMI kesiminin düşük kalması ve PPV’nin zayıflığı nedeniyle tek başına kullanılmaz.'],
+ ['cp','Child-Pugh (Child-Turcotte-Pugh) skoru','Başlangıçta portokaval şant cerrahisi riskini öngörmek için geliştirildi; bugün sirozlu hastada hastalık şiddetini ve prognozu sınıflandırmanın klasik yoludur.',
+  'Bilirubin (&lt;2 / 2–3 / &gt;3 mg/dL) + Albümin (&gt;3,5 / 2,8–3,5 / &lt;2,8 g/dL) + INR (&lt;1,7 / 1,7–2,3 / &gt;2,3) + Assit (yok / hafif / orta–ağır) + Ensefalopati (yok / evre 1–2 / evre 3–4) → her biri 1–3 puan',
+  [['5 – 6','Sınıf A – iyi kompanse; abdominal cerrahi mortalitesi ~%10'],['7 – 9','Sınıf B – belirgin fonksiyon kaybı; cerrahi mortalite ~%30'],['10 – 15','Sınıf C – dekompanse; cerrahi mortalite ~%76–82']],
+  'Assit ve ensefalopati klinik ve öznel değerlendirmeye dayanır; albümin infüzyonu ve diüretik tedavi skoru etkiler. Beş parametrenin tümü olmadan hesaplanmamalıdır.'],
+ ['meld','MELD ve MELD-Na','Başlangıçta TIPS sonrası mortaliteyi öngörmek için geliştirildi (Malinchoc, 2000); 2002’den beri karaciğer nakli bekleme listesinde önceliklendirmede kullanılır. 2016’da sodyum eklenerek MELD-Na, 2023’te albümin ve cinsiyeti de içeren MELD 3.0 tanımlandı.',
+  'MELD = 3,78×ln(Bilirubin) + 11,2×ln(INR) + 9,57×ln(Kreatinin) + 6,43  (değerler &lt;1 ise 1 alınır; kreatinin en çok 4; diyalizde 4)<br>MELD-Na (MELD &gt;11 ise) = MELD + 1,32×(137−Na) − 0,033×MELD×(137−Na)  (Na 125–137 arasında sınırlanır)',
+  [['&lt; 10','3 aylık mortalite ~%2'],['10 – 19','~%6'],['20 – 29','~%20'],['30 – 39','~%53'],['≥ 40','~%71']],
+  'Logaritma doğal logaritmadır (Excel’de LN, LOG değil). Tamamen objektif laboratuvar değerlerine dayanır; ancak antikoagülan kullanımı INR’yi, kas kitlesi düşüklüğü kreatinini etkileyerek skoru yanıltabilir.'],
+ ['albi','ALBI (Albümin–Bilirubin) derecesi','Johnson ve ark. (2015) hepatoselüler karsinomlu hastalarda karaciğer fonksiyonunu yalnızca iki objektif laboratuvar değeriyle değerlendirmek için geliştirdi. Child-Pugh’un öznel parametrelerini içermez.',
+  'ALBI = 0,66 × log₁₀(Bilirubin, µmol/L) − 0,085 × Albümin (g/L)<br>Dönüşüm: bilirubin mg/dL × 17,1 = µmol/L; albümin g/dL × 10 = g/L',
+  [['≤ −2,60','Derece 1 – iyi fonksiyon'],['−2,60 – −1,39','Derece 2'],['&gt; −1,39','Derece 3 – kötü fonksiyon']],
+  'Child-Pugh A sınıfı içindeki hastaları da prognostik olarak ayırabilir. HCC tedavi seçiminde ve sistemik tedavi çalışmalarında giderek daha çok kullanılmaktadır.']];
+$('topics').innerHTML=T.map(([id,t,amac,f,rows,kis])=>`<article class="topic" id="${id}"><div><h3>${t}</h3><p>${amac}</p><div class="formula">${f}</div></div>
+<div><table><tr><th>Değer</th><th>Yorum</th></tr>${rows.map(([a,b])=>`<tr><td style="white-space:nowrap">${a}</td><td>${b}</td></tr>`).join('')}</table><p class="note"><b>Dikkat:</b> ${kis}</p></div></article>`).join('');
+}
+</script>
+</body>
+</html>
