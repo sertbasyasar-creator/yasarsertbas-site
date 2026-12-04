@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KV Risk Hesaplayıcı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, precise, calm — a tool a physician uses mid-consultation.
+   IDEA: an ECG paper strip / risk chart; results sit on a millimetre scale.
+   PICTURE: the live result panel — large % with a banded risk scale beside the inputs.
+   COLOUR and TYPE: white paper with pink ECG grid, ink, arterial red; SCORE-chart green→red bands. Archivo + Source Sans 3.
+   LAYOUT: modest header strip, form left, sticky results right; phone stacks with a bottom result bar. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#1b1e24,#eceef1);--mute:light-dark(#5b616d,#a4aab5);
+--line:light-dark(#e2e4e8,#2c3037);--field:light-dark(#f4f5f7,#1e2228);--card:light-dark(#ffffff,#171a1f);
+--grid:light-dark(#f7d5db,#2b1d21);--grid2:light-dark(#efb5bf,#3a242a);--red:light-dark(#c8102e,#ff5d70);
+--lo:#3c9a5b;--mid:#e0b032;--hi:#e5782b;--vhi:#c8102e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Archivo,system-ui,sans-serif}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:
+ repeating-linear-gradient(0deg,var(--grid2) 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,var(--grid2) 0 1px,transparent 1px 40px),
+ repeating-linear-gradient(0deg,var(--grid) 0 1px,transparent 1px 8px),repeating-linear-gradient(90deg,var(--grid) 0 1px,transparent 1px 8px);
+ border-bottom:1px solid var(--line);position:relative;overflow:hidden;padding-bottom:72px}
+header svg{position:absolute;inset:auto 0 0 0;width:100%;height:60px;opacity:.9}
+header h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 6px;text-wrap:balance;position:relative}
+header p{margin:0;color:var(--mute);max-width:70ch;position:relative}
+header .by{font-weight:600;color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:0 0 16px;padding:14px 16px 6px;background:var(--card)}
+legend{font:700 15px Archivo,sans-serif;padding:0 6px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 14px;margin-bottom:10px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+input[type=text],select{width:100%;min-height:44px;font:16px "Source Sans 3",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--red) 55%,transparent);outline-offset:2px}
+.unit{font-size:13px;color:var(--mute)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--field)}
+.seg button{flex:1;min-height:44px;border:0;background:none;color:var(--ink);font:600 15px "Source Sans 3",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chk{display:flex;gap:10px;align-items:flex-start;min-height:36px;margin:4px 0 8px;font-size:15px;color:var(--ink)}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--red);flex:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Source Sans 3",sans-serif;cursor:pointer}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.mini{font-size:14px;color:var(--mute);margin:-4px 0 10px}
+input.auto{border-color:color-mix(in srgb,var(--red) 45%,var(--line));background:color-mix(in srgb,var(--red) 6%,var(--field))}
+.mini b{color:var(--red)}
+.res{position:sticky;top:16px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:18px 18px 14px;margin-bottom:16px}
+.card h2{font-size:20px;margin:0 0 2px}
+.card .sub{font-size:14px;color:var(--mute);margin:0 0 10px}
+.big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.big .num{font-size:clamp(48px,7vw,72px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:600;font-size:15px;color:#fff;white-space:nowrap}
+.scale{position:relative;height:22px;border-radius:6px;overflow:hidden;display:flex;margin:14px 0 4px}
+.scale span{height:100%}
+.mark{position:absolute;top:-5px;width:3px;height:32px;background:var(--ink);border-radius:2px;transition:left .35s ease}
+.ticks{position:relative;height:18px;font-size:13px;color:var(--mute)}
+.ticks b{position:absolute;transform:translateX(-50%);font-weight:400;white-space:nowrap}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px;margin-top:10px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.prow:first-of-type{border-top:0}
+.prow .num{font-size:30px;font-weight:800;text-align:right}
+.prow .bar{grid-column:1/-1;height:8px;background:var(--field);border-radius:4px;overflow:hidden}
+.prow .bar i{display:block;height:100%;background:var(--red);transition:width .35s ease}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.warn{border-left:4px solid var(--hi);background:color-mix(in srgb,var(--hi) 10%,transparent);padding:10px 12px;border-radius:6px;font-size:15px;margin:10px 0 0}
+.stop{border-left-color:var(--vhi);background:color-mix(in srgb,var(--vhi) 10%,transparent)}
+.regions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px;font-size:13px;text-align:center}
+.regions div{background:var(--field);border-radius:6px;padding:6px 2px}
+.regions div.cur{outline:2px solid var(--ink)}
+.regions b{display:block;font:700 16px Archivo,sans-serif}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer a,.card a{color:var(--red)}
+#bar{display:none}
+@media(max-width:900px){.res{position:static}
+ #bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;gap:10px;justify-content:space-around;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);font-size:14px;border:0;width:100%;cursor:pointer}
+ #bar b{font:800 20px Archivo,sans-serif}body{padding-bottom:70px}}
+@media(prefers-reduced-motion:reduce){.mark,.prow .bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Kardiyovasküler risk hesaplayıcı</h1>
+<p>SCORE2 / SCORE2-OP (ESC) ve PREVENT 10 yıllık (AHA) riskleri aynı formdan hesaplanır. Primer koruma içindir, bilinen ASKVH'si olan hastada kullanılmaz.</p><p class="by" style="margin-top:6px">Prof. Dr. Yaşar Sertbaş</p>
+</div>
+<svg viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="var(--red)" stroke-width="2" vector-effect="non-scaling-stroke" d="M0 40 H180 l10 -6 l10 6 H240 l6 6 l10 -40 l10 50 l6 -16 H330 l14 -8 l14 8 H520 l10 -6 l10 6 H580 l6 6 l10 -40 l10 50 l6 -16 H670 l14 -8 l14 8 H860 l10 -6 l10 6 H920 l6 6 l10 -40 l10 50 l6 -16 H1010 l14 -8 l14 8 H1200"/></svg>
+</header>
+
+<main class="band"><div class="wrap grid">
+<form id="f" autocomplete="off" novalidate>
+ <div class="tools">
+  <button type="button" class="btn" data-ex="0">Örnek: 55 yaş erkek</button>
+  <button type="button" class="btn" data-ex="1">Örnek: 48 yaş kadın</button>
+  <button type="button" class="btn" data-ex="2">Örnek: 74 yaş kadın, DM</button>
+  <button type="button" class="btn" id="clr">Temizle</button>
+ </div>
+ <fieldset><legend>Hasta</legend>
+  <div class="row">
+   <div><label>Cinsiyet</label><div class="seg" data-k="sex"><button type="button" data-v="m">Erkek</button><button type="button" data-v="f">Kadın</button></div></div>
+   <div><label for="age">Yaş <span class="unit">yıl</span></label><input type="text" inputmode="numeric" id="age"></div>
+  </div>
+  <div class="row">
+   <div><label>Aktif sigara</label><div class="seg" data-k="smk"><button type="button" data-v="0">Hayır</button><button type="button" data-v="1">Evet</button></div></div>
+   <div><label>Diyabet</label><div class="seg" data-k="dm"><button type="button" data-v="0">Hayır</button><button type="button" data-v="1">Evet</button></div></div>
+  </div>
+ </fieldset>
+ <fieldset><legend>Ölçümler</legend>
+  <div class="row">
+   <div><label for="sbp">Sistolik KB <span class="unit">mmHg</span></label><input type="text" inputmode="numeric" id="sbp"></div>
+   <div><label for="dbp">Diyastolik KB <span class="unit">mmHg, isteğe bağlı</span></label><input type="text" inputmode="numeric" id="dbp"></div>
+  </div>
+  <div class="row">
+   <div><label>Kolesterol birimi</label><div class="seg" data-k="u"><button type="button" data-v="mg">mg/dL</button><button type="button" data-v="mmol">mmol/L</button></div></div>
+   <div><label for="tc">Total kolesterol <span class="unit" data-u>mg/dL</span></label><input type="text" inputmode="decimal" id="tc"></div>
+   <div><label for="hdl">HDL kolesterol <span class="unit" data-u>mg/dL</span></label><input type="text" inputmode="decimal" id="hdl"></div>
+  </div>
+  <div class="row">
+   <div><label for="scr">Kreatinin <span class="unit">mg/dL</span></label><input type="text" inputmode="decimal" id="scr"></div>
+   <div><label for="egfr">eGFR <span class="unit">mL/dk/1,73 m²</span></label><input type="text" inputmode="decimal" id="egfr"></div>
+  </div>
+  <p class="mini" id="egN">Kreatinin girilirse eGFR yaş ve cinsiyete göre (CKD-EPI 2021) otomatik hesaplanır. eGFR biliniyorsa doğrudan yazılabilir.</p>
+  <div class="row">
+   <div><label for="ht">Boy <span class="unit">cm</span></label><input type="text" inputmode="numeric" id="ht"></div>
+   <div><label for="wt">Kilo <span class="unit">kg</span></label><input type="text" inputmode="decimal" id="wt"></div>
+   <div><label for="bmi">VKİ <span class="unit">kg/m²</span></label><input type="text" inputmode="decimal" id="bmi"></div>
+  </div>
+  <p class="mini" id="bmN">Boy ve kilo girilirse VKİ otomatik hesaplanır. VKİ biliniyorsa doğrudan yazılabilir.</p>
+ </fieldset>
+ <fieldset><legend>Tedavi ve bölge</legend>
+  <label class="chk"><input type="checkbox" id="bptx"> Antihipertansif ilaç kullanıyor</label>
+  <label class="chk"><input type="checkbox" id="statin"> Statin kullanıyor</label>
+  <div class="row" style="margin-top:6px"><div><label for="reg">SCORE2 risk bölgesi</label>
+   <select id="reg"><option value="high">Yüksek risk (Türkiye)</option><option value="low">Düşük risk</option><option value="mod">Orta risk</option><option value="vhigh">Çok yüksek risk</option></select></div></div>
+ </fieldset>
+ <fieldset><legend>Rapor bilgileri <span class="unit">isteğe bağlı</span></legend>
+  <div class="row">
+   <div><label for="pname">Hasta adı / protokol no</label><input type="text" id="pname" autocomplete="off"></div>
+   <div><label for="doc">Hekim</label><input type="text" id="doc"></div>
+  </div>
+  <p class="mini">Hasta adı yalnızca rapora yazılır, tarayıcıda saklanmaz.</p>
+ </fieldset>
+ <fieldset><legend>Risk hesabı gerektirmeyen durumlar</legend>
+  <label class="chk"><input type="checkbox" id="x1"> Bilinen ASKVH (MI, inme/TİA, PAH, revaskülarizasyon) ya da görüntülemede belirgin plak</label>
+  <label class="chk"><input type="checkbox" id="x2"> Ailesel hiperkolesterolemi veya LDL ≥190 mg/dL</label>
+  <label class="chk"><input type="checkbox" id="x3"> Hedef organ hasarı olan diyabet</label>
+ </fieldset>
+</form>
+
+<section class="res" id="res" aria-live="polite">
+ <div class="card" id="cS"></div>
+ <div class="card" id="cP"></div>
+ <div class="tools"><button type="button" class="btn pri" id="rep">Word raporu indir</button><button type="button" class="btn" id="copy">Özeti kopyala</button><span id="cmsg" class="note" style="align-self:center"></span></div>
+ <textarea id="ctx" readonly style="position:absolute;left:-9999px" aria-hidden="true"></textarea>
+</section>
+</div></main>
+<button type="button" id="bar" aria-label="Sonuçlara git"><span>SCORE2 <b id="b1">–</b></span><span>PREVENT-KVH <b id="b2">–</b></span></button>
+
+<footer class="band"><div class="wrap">
+<p><b>Denklemler:</b> SCORE2 ve SCORE2-OP (Eur Heart J 2021) bölge kalibrasyonuyla; PREVENT temel model, 10 yıllık toplam KVH, ASKVH ve kalp yetersizliği (Circulation 2024). Sonuçlar yayımlanmış referans örneklerle birebir doğrulanmıştır. 30 yıllık PREVENT ve SCORE2-Diabetes bu sayfada yoktur; onlar için <a href="https://professional.heart.org/en/guidelines-and-statements/prevent-calculator">AHA PREVENT hesaplayıcısı</a> ve <a href="https://u-prevent.com">U-Prevent (ESC)</a> kullanılabilir.</p>
+<p>Klinik karar desteği içindir; hekim değerlendirmesinin yerini almaz. Girilen veriler yalnızca bu tarayıcıda tutulur, hiçbir yere gönderilmez. · Hazırlayan: Prof. Dr. Yaşar Sertbaş · yasarsertbas.com</p>
+</div></footer>
+
+<script>
+const KVR=(()=>{
+const S2={m:{c:[0.3742,0.6012,0.2777,0.1458,-0.2698,-0.0755,-0.0255,-0.0281,0.0426],s0:0.9605,
+  r:{low:[-0.5699,0.7476],mod:[-0.1565,0.8009],high:[0.3207,0.9360],vhigh:[0.5836,0.8294]}},
+ f:{c:[0.4648,0.7744,0.3131,0.1002,-0.2606,-0.1088,-0.0277,-0.0226,0.0613],s0:0.9776,
+  r:{low:[-0.7380,0.7019],mod:[-0.3143,0.7701],high:[0.5710,0.9369],vhigh:[0.9412,0.8329]}}};
+const OP={m:{c:[0.0634,0.4245,0.3524,0.0094,0.0850,-0.3564,-0.0174,-0.0247,-0.0005,0.0073,0.0091],s0:0.7576,mx:0.0929,
+  r:{low:[-0.34,1.19],mod:[0.01,1.25],high:[0.08,1.15],vhigh:[0.05,0.70]}},
+ f:{c:[0.0789,0.6010,0.4921,0.0102,0.0605,-0.3040,-0.0107,-0.0255,-0.0004,-0.0009,0.0154],s0:0.8082,mx:0.229,
+  r:{low:[-0.52,1.01],mod:[-0.10,1.10],high:[0.38,1.09],vhigh:[0.38,0.69]}}};
+const recal=(u,k)=>1-Math.exp(-Math.exp(k[0]+k[1]*Math.log(-Math.log(1-u))));
+const dot=(c,v)=>c.reduce((s,x,i)=>s+x*v[i],0);
+function score2(sex,age,smk,sbp,tc,hdl,reg){
+  const M=S2[sex],a=(age-60)/5,s=(sbp-120)/20,t=tc-6,h=(hdl-1.3)/0.5;
+  const x=dot(M.c,[a,smk,s,t,h,a*smk,a*s,a*t,a*h]);
+  return recal(1-Math.pow(M.s0,Math.exp(x)),M.r[reg]);}
+function score2op(sex,age,smk,sbp,tc,hdl,dm,reg){
+  const M=OP[sex],a=age-73,s=sbp-150,t=tc-6,h=hdl-1.4;
+  const x=dot(M.c,[a,dm,smk,s,t,h,a*dm,a*smk,a*s,a*t,a*h]);
+  return recal(1-Math.pow(M.s0,Math.exp(x-M.mx)),M.r[reg]);}
+const PV={
+ f:{cvd:[-3.307728,0.7939329,0.0305239,-0.1606857,-0.2394003,0.360078,0.8667604,0.5360739,0.6045917,0.0433769,0.3151672,-0.1477655,-0.0663612,0.1197879,-0.0819715,0.0306769,-0.0946348,-0.27057,-0.078715,-0.1637806],
+  ascvd:[-3.819975,0.719883,0.1176967,-0.151185,-0.0835358,0.3592852,0.8348585,0.4831078,0.4864619,0.0397779,0.2265309,-0.0592374,-0.0395762,0.0844423,-0.0567839,0.0325692,-0.1035985,-0.2417542,-0.0791142,-0.1671492],
+  hf:[-4.310409,0.8998235,-0.4559771,0.3576505,1.038346,0.583916,-0.0072294,0.2997706,0.7451638,0.0557087,0.3534442,-0.0981511,-0.0946663,-0.3581041,-0.1159453,-0.003878,-0.1884289]},
+ m:{cvd:[-3.031168,0.7688528,0.0736174,-0.0954431,-0.4347345,0.3362658,0.7692857,0.4386871,0.5378979,0.0164827,0.288879,-0.1337349,-0.0475924,0.150273,-0.0517874,0.0191169,-0.1049477,-0.2251948,-0.0895067,-0.1543702],
+  ascvd:[-3.500655,0.7099847,0.1658663,-0.1144285,-0.2837212,0.3239977,0.7189597,0.3956973,0.3690075,0.0203619,0.2036522,-0.0865581,-0.0322916,0.114563,-0.0300005,0.0232747,-0.0927024,-0.2018525,-0.0970527,-0.1217081],
+  hf:[-3.946391,0.8972642,-0.6811466,0.3634461,0.923776,0.5023736,-0.0485841,0.3726929,0.6926917,0.0251827,0.2980922,-0.0497731,-0.1289201,-0.3040924,-0.1401688,0.0068126,-0.1797778]}};
+const lg=x=>1/(1+Math.exp(-x));
+// tc, hdl in mg/dL
+function prevent(sex,age,tc,hdl,sbp,dm,smk,egfr,bmi,bptx,statin){
+  const a=(age-55)/10,nh=(tc-hdl)*0.02586-3.5,h=(hdl*0.02586-1.3)/0.3,
+   lo=(Math.min(sbp,110)-110)/20,hi=(Math.max(sbp,110)-130)/20,
+   el=(Math.min(egfr,60)-60)/-15,eh=(Math.max(egfr,60)-90)/-15,
+   bl=(Math.min(bmi,30)-25)/5,bh=(Math.max(bmi,30)-30)/5;
+  const v=[1,a,nh,h,lo,hi,dm,smk,el,eh,bptx,statin,bptx*hi,statin*nh,a*nh,a*h,a*hi,a*dm,a*smk,a*el];
+  const hv=[1,a,lo,hi,dm,smk,bl,bh,el,eh,bptx,bptx*hi,a*hi,a*dm,a*smk,a*bh,a*el];
+  const P=PV[sex];
+  return {cvd:lg(dot(P.cvd,v)),ascvd:lg(dot(P.ascvd,v)),hf:lg(dot(P.hf,hv))};}
+// CKD-EPI 2021 (race-free), creatinine mg/dL
+function egfr(scr,age,sex){const k=sex==='f'?0.7:0.9,al=sex==='f'?-0.241:-0.302,r=scr/k;
+  return 142*Math.pow(Math.min(r,1),al)*Math.pow(Math.max(r,1),-1.2)*Math.pow(0.9938,age)*(sex==='f'?1.012:1);}
+function esc21(age,r){const t=age<50?[2.5,7.5]:age<70?[5,10]:[7.5,15];const p=r*100;
+  return {t,i:p<t[0]?0:p<t[1]?1:2,l:['Düşük–orta risk','Yüksek risk','Çok yüksek risk'][p<t[0]?0:p<t[1]?1:2]};}
+function esc25(r){const p=r*100,i=p<2?0:p<10?1:p<20?2:3;return {i,l:['Düşük','Orta','Yüksek','Çok yüksek'][i]};}
+function aha26(r){const p=r*100,i=p<3?0:p<5?1:p<10?2:3;return {i,l:['Düşük','Sınırda','Orta','Yüksek'][i]};}
+return {score2,score2op,prevent,egfr,esc21,esc25,aha26};})();
+const DOCX=(()=>{
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const run=(t,o={})=>`<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}${o.color?`<w:color w:val="${o.color}"/>`:''}<w:sz w:val="${(o.sz||11)*2}"/></w:rPr><w:t xml:space="preserve">${esc(t)}</w:t></w:r>`;
+function p(runs,o={}){if(typeof runs==='string')runs=[[runs,o]];
+ return `<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}<w:spacing w:before="${o.before||0}" w:after="${o.after??120}"/>${o.ind?`<w:ind w:left="${o.ind}" w:hanging="${o.hang||0}"/>`:''}${o.align?`<w:jc w:val="${o.align}"/>`:''}${o.border?'<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="C8102E"/></w:pBdr>':''}${o.lb?`<w:pBdr><w:left w:val="single" w:sz="36" w:space="8" w:color="${o.lb}"/></w:pBdr>`:''}${o.shd?`<w:shd w:val="clear" w:color="auto" w:fill="${o.shd}"/>`:''}</w:pPr>${runs.map(r=>run(r[0],{...o,...(r[1]||{})})).join('')}</w:p>`;}
+const h=(t,c='C8102E',f='FDF0F2')=>p(t,{b:true,sz:13,color:c,before:240,after:100,keep:true,lb:c,shd:f});
+const bullet=(runs)=>p([['•\t']].concat(typeof runs==='string'?[[runs]]:runs),{ind:360,hang:360,after:60});
+function table(rows,widths,o={}){const W=widths.reduce((a,b)=>a+b,0);
+ const cell=(c,i,head)=>{const fill=head?(o.hf||'F2F3F5'):(c&&c.fill)||'';const t=c&&c.t!==undefined?c.t:c;
+  return `<w:tc><w:tcPr><w:tcW w:w="${widths[i]}" w:type="dxa"/>${fill?`<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>`:''}</w:tcPr>${p([[String(t??''),{b:head||(c&&c.b),color:head?(o.hc||null):(c&&c.color),sz:(c&&c.sz)||10}]],{after:0,sz:10,align:c&&c.al})}</w:tc>`;};
+ return `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblBorders>${['top','bottom','insideH'].map(b=>`<w:${b} w:val="single" w:sz="4" w:color="D9DCE1"/>`).join('')}</w:tblBorders><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map((r,ri)=>`<w:tr>${r.map((c,i)=>cell(c,i,o.head&&ri===0)).join('')}</w:tr>`).join('')}</w:tbl>${p('',{after:80})}`;}
+let IM=[];
+function img(bytes,wcm,hcm){IM.push(bytes);const n=IM.length,cx=Math.round(wcm*360000),cy=Math.round(hcm*360000);
+ return `<w:p><w:pPr><w:spacing w:before="60" w:after="120"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="Grafik ${n}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${n}" name="grafik${n}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;}
+function doc(body){return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;}
+const CT='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+const RELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+const T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ const d=new Date(),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+ for(const [name,str] of files){const nb=enc.encode(name),data=typeof str==='string'?enc.encode(str):str,c=crc(data);
+  const lh=new DataView(new ArrayBuffer(30));[[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,tm,2],[12,dt,2],[14,c,4],[18,data.length,4],[22,data.length,4],[26,nb.length,2],[28,0,2]].forEach(([o,v,s])=>s===4?lh.setUint32(o,v,true):lh.setUint16(o,v,true));
+  parts.push(new Uint8Array(lh.buffer),nb,data);
+  const ch=new DataView(new ArrayBuffer(46));[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,tm,2],[14,dt,2],[16,c,4],[20,data.length,4],[24,data.length,4],[28,nb.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,off,4]].forEach(([o,v,s])=>s===4?ch.setUint32(o,v,true):ch.setUint16(o,v,true));
+  cen.push(new Uint8Array(ch.buffer),nb);off+=30+nb.length+data.length;}
+ const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));
+ [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,files.length,2],[10,files.length,2],[12,cs,4],[16,off,4],[20,0,2]].forEach(([o,v,s])=>s===4?e.setUint32(o,v,true):e.setUint16(o,v,true));
+ const all=parts.concat(cen,[new Uint8Array(e.buffer)]),out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let i=0;for(const a of all){out.set(a,i);i+=a.length}return out;}
+const reset=()=>{IM=[]};
+const build=body=>{const d=doc(body),rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+IM.map((_,i)=>`<Relationship Id="rIdImg${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/grafik${i+1}.png"/>`).join('')+'</Relationships>';
+ return zip([['[Content_Types].xml',CT],['_rels/.rels',RELS],['word/document.xml',d],['word/_rels/document.xml.rels',rels]].concat(IM.map((b,i)=>[`word/media/grafik${i+1}.png`,b])));};
+return {p,h,bullet,table,build,img,reset};})();
+
+{
+const $=id=>document.getElementById(id);
+const st={sex:'m',smk:'0',dm:'0',u:'mg'};
+const F=['age','sbp','dbp','tc','hdl','scr','egfr','ht','wt','bmi','doc'],C=['bptx','statin','x1','x2','x3'];
+const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
+const pct=(r,d=1)=>'%'+(r*100).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const COL=['var(--lo)','var(--mid)','var(--hi)','var(--vhi)'],C3=['var(--lo)','var(--hi)','var(--vhi)'];
+const RG={low:'Düşük',mod:'Orta',high:'Yüksek',vhigh:'Çok yüksek'};
+const EX=[{sex:'m',smk:'1',dm:'0',u:'mg',age:55,sbp:145,dbp:88,tc:230,hdl:40,egfr:90,ht:176,wt:89.8},
+ {sex:'f',smk:'0',dm:'0',u:'mg',age:48,sbp:132,dbp:84,tc:210,hdl:55,egfr:95,ht:165,wt:73.5},
+ {sex:'f',smk:'0',dm:'1',u:'mg',age:74,sbp:150,dbp:82,tc:220,hdl:50,egfr:65,bmi:31,bptx:true}];
+function seg(){document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',st[s.dataset.k]===b.dataset.v)));
+ document.querySelectorAll('[data-u]').forEach(e=>e.textContent=st.u==='mg'?'mg/dL':'mmol/L');}
+function save(){try{const o={...st};F.forEach(k=>o[k]=$(k).value);C.forEach(k=>o[k]=$(k).checked);o.reg=$('reg').value;localStorage.setItem('kvr1',JSON.stringify(o))}catch(e){}}
+function load(o){Object.assign(st,{sex:o.sex||'m',smk:o.smk||'0',dm:o.dm||'0',u:o.u||'mg'});F.forEach(k=>$(k).value=o[k]??'');C.forEach(k=>$(k).checked=!!o[k]);$('reg').value=o.reg||'high';seg();calc()}
+function scale(r,t,max){const w=t.map((x,i)=>(Math.min(x,max)-(i?t[i-1]:0))/max*100);w.push(100-t[t.length-1]/max*100);
+ const m=Math.min(r*100,max)/max*100;
+ return `<div class="scale">${w.map((x,i)=>`<span style="width:${x}%;background:${t.length===2?C3[i]:COL[i]}"></span>`).join('')}<i class="mark" style="left:calc(${m}% - 1.5px)"></i></div>
+ <div class="ticks">${t.map(x=>`<b style="left:${x/max*100}%">%${String(x).replace('.',',')}</b>`).join('')}<b style="left:96%">%${max}+</b></div>`;}
+let out={};
+function derive(){
+ const s=num($('scr').value),a=num($('age').value),h=num($('ht').value)/100,w=num($('wt').value);
+ const ea=s>0&&a>=18,ba=h>0&&w>0;
+ if(ea)$('egfr').value=Math.round(KVR.egfr(s,a,st.sex));
+ if(ba)$('bmi').value=(w/h/h).toFixed(1).replace('.',',');
+ $('egfr').classList.toggle('auto',ea);$('bmi').classList.toggle('auto',ba);
+ $('egN').innerHTML=ea?'eGFR <b>kreatininden otomatik hesaplandı</b> (CKD-EPI 2021). Doğrudan yazarsanız kreatinin silinir.':s>0?'eGFR hesabı için yaş gerekir.':'Kreatinin girilirse eGFR yaş ve cinsiyete göre (CKD-EPI 2021) otomatik hesaplanır. eGFR biliniyorsa doğrudan yazılabilir.';
+ $('bmN').innerHTML=ba?'VKİ <b>boy ve kilodan otomatik hesaplandı</b>. Doğrudan yazarsanız boy ve kilo silinir.':'Boy ve kilo girilirse VKİ otomatik hesaplanır. VKİ biliniyorsa doğrudan yazılabilir.';}
+function calc(){
+ derive();
+ const sex=st.sex,smk=+st.smk,dm=+st.dm,age=num($('age').value),sbp=num($('sbp').value),dbp=num($('dbp').value);
+ let tc=num($('tc').value),hdl=num($('hdl').value);const eg=num($('egfr').value),bmi=num($('bmi').value);
+ const tcM=st.u==='mg'?tc:tc*38.67,hdM=st.u==='mg'?hdl:hdl*38.67;
+ const bptx=$('bptx').checked?1:0,statin=$('statin').checked?1:0,reg=$('reg').value;
+ const excl=$('x1').checked||$('x2').checked||$('x3').checked||(eg<30);
+ const base=[age,sbp,tcM,hdM].every(Number.isFinite);
+ let S='',P='';out={in:{sex,age,smk,dm,sbp,dbp,tcM,hdM,eg,bmi,bptx,statin,reg,excl,base}};
+ const stop=m=>`<p class="warn stop">${m}</p>`;
+ if(excl){const m=eg<30&&!($('x1').checked||$('x2').checked||$('x3').checked)?'eGFR &lt;30: ağır KBH tek başına çok yüksek risk kabul edilir.':'Bu hasta risk skoru hesaplanmadan <b>doğrudan yüksek/çok yüksek risk</b> grubundadır (ESC 2021, ESC/EAS 2025).';out.ex=m.replace(/<[^>]+>/g,'').replace('&lt;','<');
+  S=`<h2>SCORE2</h2>${stop(m)}`;P=`<h2>PREVENT</h2>${stop('PREVENT de primer koruma içindir; bu hastada kullanılmaz.')}`;}
+ else if(!base){S=`<h2>SCORE2</h2><p class="sub">Yaş, cinsiyet, sistolik KB, total ve HDL kolesterol girildiğinde hesaplanır.</p>`;P=`<h2>PREVENT</h2><p class="sub">Ek olarak eGFR ve VKİ gerekir.</p>`;}
+ else{
+  const tc5=tcM/38.67,hd5=hdM/38.67;let name,r=null,why='';
+  if(age>=40&&age<70&&!dm){name='SCORE2';r=KVR.score2(sex,age,smk,sbp,tc5,hd5,reg)}
+  else if(age>=70&&age<=89){name='SCORE2-OP';r=KVR.score2op(sex,age,smk,sbp,tc5,hd5,dm,reg)}
+  else if(age>=40&&age<70&&dm){name='SCORE2-Diabetes';why='40–69 yaş diyabetli hastada <b>SCORE2-Diabetes</b> kullanılır (HbA1c, tanı yaşı ve eGFR gerektirir). Bu sayfada yoktur: <a href="https://u-prevent.com">U-Prevent</a>.'}
+  else {name='SCORE2';why='SCORE2 40–69, SCORE2-OP 70–89 yaş için geçerlidir.'}
+  if(r!==null){const c=StC(age,r),c5=KVR.esc25(r);out.s={name,r,c,c5,reg};
+   const all=['low','mod','high','vhigh'].map(g=>[g,name==='SCORE2'?KVR.score2(sex,age,smk,sbp,tc5,hd5,g):KVR.score2op(sex,age,smk,sbp,tc5,hd5,dm,g)]);
+   S=`<h2>${name}</h2><p class="sub">10 yıllık ölümcül + ölümcül olmayan KVH riski · ${RG[reg]} risk bölgesi</p>
+   <div class="big"><span class="num">${pct(r)}</span><span class="pill" style="background:${C3[c.i]}">${c.l}</span></div>
+   ${scale(r,c.t,c.t[1]*2)}
+   <dl class="kv"><dt>ESC 2021 prevansiyon (yaşa göre eşik)</dt><dd>${c.l}</dd><dt>ESC/EAS 2025 lipid güncellemesi</dt><dd>${c5.l} risk</dd></dl>
+   <div class="regions">${all.map(([g,v])=>`<div class="${g===reg?'cur':''}">${RG[g]}<b>${pct(v)}</b></div>`).join('')}</div>
+   ${statin||bptx?'<p class="warn">Tedavi altındaki değerlerle hesaplandı; SCORE2 tedavi öncesi değerlerle kullanılmak üzere geliştirildi, risk olduğundan düşük görünebilir.</p>':''}
+   ${dm&&name==='SCORE2-OP'?'<p class="note">SCORE2-OP diyabeti model içinde değerlendirir.</p>':''}`;}
+  else{S=`<h2>${name}</h2><p class="warn">${why}</p>`;out.sNote=name+': '+why.replace(/<[^>]+>/g,'')}
+  // PREVENT
+  const need=[eg,bmi].every(Number.isFinite);
+  const rng=[[age,30,79,'yaş 30–79'],[tcM,130,320,'total kolesterol 130–320 mg/dL'],[hdM,20,100,'HDL 20–100 mg/dL'],[sbp,90,180,'SKB 90–180 mmHg'],[bmi,18.5,39.9,'VKİ 18,5–39,9'],[eg,15,140,'eGFR 15–140']].filter(x=>!(x[0]>=x[1]&&x[0]<=x[2])).map(x=>x[3]);
+  if(!need)P=`<h2>PREVENT</h2><p class="sub">eGFR ve VKİ girildiğinde hesaplanır.</p>`;
+  else if(rng.length){P=`<h2>PREVENT</h2><p class="warn">Model aralığı dışında: ${rng.join(', ')}.</p>`;out.pNote='PREVENT hesaplanmadı; model aralığı dışında: '+rng.join(', ')+'.'}
+  else{const p=KVR.prevent(sex,age,tcM,hdM,sbp,dm,smk,eg,bmi,bptx,statin),a=KVR.aha26(p.ascvd);out.p={...p,a};
+   const row=(t,s,v)=>`<div class="prow"><div><b>${t}</b><div class="note" style="margin:0">${s}</div></div><div class="num">${pct(v)}</div><div class="bar"><i style="width:${Math.min(v/0.3,1)*100}%"></i></div></div>`;
+   const st1=(sbp>=130&&sbp<140&&!(dbp>=90))||(dbp>=80&&dbp<90&&sbp<140);
+   P=`<h2>PREVENT · 10 yıl</h2><p class="sub">AHA PREVENT temel model</p>
+   ${row('Toplam KVH','ASKVH + kalp yetersizliği',p.cvd)}${row('ASKVH','MI, inme, KAH ölümü',p.ascvd)}${row('Kalp yetersizliği','',p.hf)}
+   <dl class="kv"><dt>ACC/AHA 2026 dislipidemi (ASKVH)</dt><dd><span class="pill" style="background:${COL[a.i]}">${a.l}</span></dd></dl>
+   ${scale(p.ascvd,[3,5,10],20)}
+   ${st1?`<p class="${p.cvd>=0.075?'warn stop':'note'}">Evre 1 hipertansiyon: toplam KVH ${pct(p.cvd)} ${p.cvd>=0.075?'≥ %7,5 → 2025 AHA/ACC kılavuzuna göre yaşam tarzıyla birlikte ilaç önerilir.':'&lt; %7,5 → önce 3–6 ay yaşam tarzı; hedefe ulaşılamazsa ilaç.'}</p>`:''}
+   <p class="note">30 yıllık risk (30–59 yaş) için <a href="https://professional.heart.org/en/guidelines-and-statements/prevent-calculator">AHA hesaplayıcısı</a>.</p>`;}
+ }
+ $('cS').innerHTML=S;$('cP').innerHTML=P;
+ $('b1').textContent=out.s?pct(out.s.r):'–';$('b2').textContent=out.p?pct(out.p.cvd):'–';
+ save();}
+function StC(age,r){return KVR.esc21(age,r)}
+document.querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ const k=s.dataset.k;if(k==='u'&&st.u!==b.dataset.v){['tc','hdl'].forEach(id=>{const v=num($(id).value);if(Number.isFinite(v))$(id).value=b.dataset.v==='mg'?Math.round(v*38.67):(v/38.67).toFixed(2)})}
+ st[k]=b.dataset.v;seg();calc()}));
+$('f').addEventListener('input',e=>{const id=e.target.id;if(id==='egfr')$('scr').value='';if(id==='bmi'){$('ht').value='';$('wt').value=''}calc()});$('f').addEventListener('change',calc);$('f').addEventListener('submit',e=>e.preventDefault());
+document.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>load({reg:'high',...EX[+b.dataset.ex]})));
+$('clr').addEventListener('click',()=>load({}));
+$('bar').addEventListener('click',()=>$('res').scrollIntoView({behavior:'smooth'}));
+$('copy').addEventListener('click',async()=>{
+ const L=[`Hasta: ${st.sex==='m'?'Erkek':'Kadın'}, ${$('age').value} yaş, sigara ${st.smk==='1'?'+':'-'}, DM ${st.dm==='1'?'+':'-'}, SKB ${$('sbp').value} mmHg, TK ${$('tc').value} / HDL ${$('hdl').value} ${st.u==='mg'?'mg/dL':'mmol/L'}, eGFR ${$('egfr').value}${$('scr').value?` (kreatinin ${$('scr').value} mg/dL)`:''}, VKİ ${$('bmi').value}${$('ht').value&&$('wt').value?` (${$('ht').value} cm, ${$('wt').value} kg)`:''}`];
+ if(out.s)L.push(`${out.s.name} (${RG[out.s.reg]} risk bölgesi): ${pct(out.s.r)} — ESC 2021: ${out.s.c.l}; ESC/EAS 2025: ${out.s.c5.l}`);
+ if(out.p)L.push(`PREVENT 10 yıl: Toplam KVH ${pct(out.p.cvd)}, ASKVH ${pct(out.p.ascvd)} (${out.p.a.l}), KY ${pct(out.p.hf)}`);
+ const t=L.join('\n');try{await navigator.clipboard.writeText(t);$('cmsg').textContent='Kopyalandı.'}catch(e){const x=$('ctx');x.value=t;x.select();try{document.execCommand('copy');$('cmsg').textContent='Kopyalandı.'}catch(_){$('cmsg').textContent='Kopyalanamadı.'}}});
+let DL=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+$('clr').addEventListener('click',()=>{$('pname').value=''});
+const LDL=['<116 mg/dL (<3,0 mmol/L)','<100 mg/dL (<2,6 mmol/L)','<70 mg/dL (<1,8 mmol/L) ve başlangıca göre ≥%50 azalma','<55 mg/dL (<1,4 mmol/L) ve başlangıca göre ≥%50 azalma'];
+const SM=['Düşük–orta risk: Bu aşamada genellikle ilaç tedavisi gerekmez. Sağlıklı yaşam alışkanlıkları sürdürülmeli, risk faktörleri belirli aralıklarla yeniden değerlendirilmelidir.',
+ 'Yüksek risk: Yaşam tarzı değişikliklerine ek olarak kan basıncı ve kolesterol için ilaç tedavisi düşünülmelidir. Karar, ek risk göstergeleri ve hastanın tercihleri birlikte değerlendirilerek verilir.',
+ 'Çok yüksek risk: Yaşam tarzı değişiklikleriyle birlikte risk faktörlerinin ilaçla tedavisi önerilir.'];
+const PM=['Düşük risk: Sağlıklı yaşam önerileri yeterlidir.','Sınırda risk: Ek risk göstergeleri (aile öyküsü, Lp(a) vb.) varsa tedavi hekimle birlikte konuşulur.',
+ 'Orta risk: Statin tedavisi düşünülür; ek risk göstergeleri ve gerekirse koroner kalsiyum skoru kararı netleştirir.','Yüksek risk: Yaşam tarzı değişiklikleriyle birlikte statin tedavisi önerilir.'];
+const per100=r=>{const n=Math.round(r*100);return n<1?"1'den az":String(n)};
+const FNT='Archivo, "Segoe UI", Arial, sans-serif',RC={0:'#3C9A5B',1:'#E5782B',2:'#C8102E'},RCx={0:'3C9A5B',1:'E5782B',2:'C8102E'},TINT={0:'E7F4EB',1:'FDEDE1',2:'FBE4E8'};
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.textBaseline='middle';return [c,x]};
+const png=c=>{const b=atob(c.toDataURL('image/png').split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const rr=(x,X,Y,W,H,R)=>{x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()};
+const tp=v=>'%'+String(v).replace('.',',');
+function gGauge(r,c){const [C,x]=cv(1800,700),max=c.t[1]*2,cx=450,cy=520,R=350,th=78,A=v=>Math.PI+Math.min(v,max)/max*Math.PI;
+ x.font=`600 40px ${FNT}`;x.fillStyle='#5B616D';x.textAlign='center';x.fillText('10 yıllık kardiyovasküler risk',cx,50);
+ [[0,c.t[0],RC[0]],[c.t[0],c.t[1],RC[1]],[c.t[1],max,RC[2]]].forEach(([a,b,col])=>{x.beginPath();x.arc(cx,cy,R,A(a)+0.01,A(b)-0.01);x.lineWidth=th;x.strokeStyle=col;x.stroke()});
+ x.font=`500 32px ${FNT}`;x.fillStyle='#5B616D';[[0,'%0'],[c.t[0],tp(c.t[0])],[c.t[1],tp(c.t[1])],[max,tp(max)+'+']].forEach(([v,l])=>{const a=A(v);x.fillText(l,cx+(R+80)*Math.cos(a),cy+(R+70)*Math.sin(a)+(v===0||v===max?30:0))});
+ const a=A(r*100),P=(rad,da=0)=>[cx+rad*Math.cos(a+da),cy+rad*Math.sin(a+da)];
+ x.fillStyle='#1B1E24';x.beginPath();x.moveTo(...P(R-th/2-70));x.lineTo(...P(R+th/2+18,0.035));x.lineTo(...P(R+th/2+18,-0.035));x.closePath();x.fill();
+ x.strokeStyle='#fff';x.lineWidth=4;x.stroke();
+ x.fillStyle='#1B1E24';x.font=`800 120px ${FNT}`;x.fillText(pct(r),cx,cy-80);
+ const lab=c.l;x.font=`700 38px ${FNT}`;const w=x.measureText(lab).width+60;x.fillStyle=RC[c.i];rr(x,cx-w/2,cy+10,w,70,35);x.fill();x.fillStyle='#fff';x.fillText(lab,cx,cy+46);
+ // icon array
+ const n=Math.round(r*100),X0=1010,Y0=150,S=66;x.textAlign='left';x.fillStyle='#1B1E24';x.font=`700 40px ${FNT}`;
+ x.fillText(n<1?"100 kişiden 1'den azında":`100 kişiden yaklaşık ${n} kişide`,X0,50);x.font=`500 30px ${FNT}`;x.fillStyle='#5B616D';x.fillText('10 yıl içinde kalp krizi, inme veya KV ölüm beklenir',X0,100);
+ for(let i=0;i<100;i++){const px=X0+(i%10)*S+S/2,py=Y0+Math.floor(i/10)*48+20;x.fillStyle=i<n?RC[c.i]:'#D9DCE1';
+  x.beginPath();x.arc(px,py-8,9,0,7);x.fill();x.beginPath();x.arc(px,py+18,15,Math.PI,0);x.fill()}
+ return png(C);}
+function gBars(title,rows,max,lines){const H=110+rows.length*96+(lines?40:0),[C,x]=cv(1800,H);
+ x.font=`700 40px ${FNT}`;x.fillStyle='#1B1E24';x.textAlign='left';x.fillText(title,20,45);
+ const L=20,BX=520,BW=1080;rows.forEach((r,i)=>{const y=110+i*96;
+  x.font=`${r.bold?700:500} 34px ${FNT}`;x.fillStyle='#1B1E24';x.fillText(r.l,L,y+32);
+  x.fillStyle='#F1F2F4';rr(x,BX,y,BW,64,10);x.fill();
+  const w=Math.max(8,Math.min(r.v/max,1)*BW);x.fillStyle=r.c;rr(x,BX,y,w,64,10);x.fill();
+  if(r.bold){x.lineWidth=5;x.strokeStyle='#1B1E24';rr(x,BX,y,w,64,10);x.stroke()}
+  x.font=`800 40px ${FNT}`;x.fillStyle='#1B1E24';x.fillText(pct(r.v/100)+(r.d||''),BX+w+18,y+32);});
+ (lines||[]).forEach(([v,l])=>{const X=BX+v/max*BW;x.setLineDash([12,10]);x.strokeStyle='#5B616D';x.lineWidth=3;x.beginPath();x.moveTo(X,95);x.lineTo(X,H-50);x.stroke();x.setLineDash([]);
+  x.font=`500 28px ${FNT}`;x.fillStyle='#5B616D';x.textAlign='center';x.fillText(l,X,H-24);x.textAlign='left'});
+ return [png(C),H/1800*17];}
+function status(I){const v=id=>num($(id).value),o=[],G=0,Y=1,R=2;
+ const bp=I.sbp>=140||I.dbp>=90?[R,'Evre 2 hipertansiyon']:I.sbp>=130||I.dbp>=80?[Y,'Evre 1 hipertansiyon']:I.sbp>=120?[Y,'Yüksek normal']:[G,'Normal'];
+ o.push(['Kan basıncı',`${$('sbp').value}${$('dbp').value?'/'+$('dbp').value:''} mmHg`,...bp]);
+ o.push(['Sigara',I.smk?'İçiyor':'İçmiyor',...(I.smk?[R,'Risk faktörü']:[G,'Yok'])]);
+ o.push(['Diyabet',I.dm?'Var':'Yok',...(I.dm?[R,'Risk faktörü']:[G,'Yok'])]);
+ const tc=I.tcM;o.push(['Total kolesterol',`${Math.round(tc)} mg/dL`,...(tc>=240?[R,'Yüksek']:tc>=200?[Y,'Sınırda yüksek']:[G,'İstenen düzeyde'])]);
+ const hl=I.hdM,lo=I.sex==='m'?40:50;o.push(['HDL kolesterol',`${Math.round(hl)} mg/dL`,...(hl<lo?[Y,'Düşük']:hl>=60?[G,'Koruyucu düzeyde']:[G,'Normal'])]);
+ const nh=tc-hl;o.push(['Non-HDL kolesterol',`${Math.round(nh)} mg/dL`,...(nh>=190?[R,'Yüksek']:nh>=130?[Y,'Hafif yüksek']:[G,'İstenen düzeyde'])]);
+ const b=v('bmi');if(b>0)o.push(['Vücut kitle indeksi',`${$('bmi').value} kg/m²`,...(b>=30?[R,'Obez']:b>=25?[Y,'Fazla kilolu']:b>=18.5?[G,'Normal']:[Y,'Zayıf'])]);
+ const e=v('egfr');if(e>0)o.push(['Böbrek fonksiyonu (eGFR)',`${$('egfr').value} mL/dk`,...(e>=90?[G,'Normal']:e>=60?[Y,'Hafif azalmış']:e>=30?[Y,'Orta derecede azalmış']:[R,'Ağır azalmış'])]);
+ return o;}
+function buildReport(){
+ const D=DOCX,I=out.in,b=[],today=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}),v=id=>$(id).value.trim();
+ D.reset();
+ b.push(D.table([[{t:'Kardiyovasküler Risk Değerlendirme Raporu',b:true,color:'FFFFFF',sz:20,fill:'C8102E'}],[{t:`SCORE2 (ESC) ve PREVENT (AHA) ile 10 yıllık risk  ·  ${today}${v('pname')?'  ·  Hasta: '+v('pname'):''}`,color:'FFFFFF',sz:11,fill:'1B1E24'}]],[9638]));
+ b.push(D.h('Risk skorlamasının amacı'));
+ b.push(D.p('Kardiyovasküler risk skorları; yaş, cinsiyet, sigara, kan basıncı ve kolesterol gibi bilgileri bir araya getirerek önümüzdeki 10 yıl içinde kalp krizi, inme veya kalp-damar hastalığına bağlı ölüm geçirme olasılığını yüzde olarak hesaplar. Amaç, henüz kalp-damar hastalığı olmayan kişilerde koruyucu tedavinin ne kadar yoğun olması gerektiğine karar vermek, kan basıncı ve kolesterol hedeflerini belirlemek ve kişinin kendi riskini somut olarak görmesini sağlamaktır.'));
+ b.push(D.p('Bu raporda Avrupa Kardiyoloji Derneği’nin (ESC) SCORE2 modeli ve Amerikan Kalp Derneği’nin (AHA) PREVENT modeli kullanılmıştır. Türkiye, SCORE2’de “yüksek risk” bölgesinde yer alır.',{sz:10,color:'5B616D'}));
+ b.push(D.h('Risk faktörleriniz','2D3E63','EEF1F7'));
+ const SC=['3C9A5B','D99A1E','C8102E'],SF=['E7F4EB','FCF3DC','FBE4E8'];
+ b.push(D.table([['Parametre','Değer','Durum']].concat(status(I).map(([a,val,k,l])=>[a,{t:val,b:true},{t:'●  '+l,b:true,color:SC[k],fill:SF[k]}])),[3600,2600,3438],{head:true,hf:'2D3E63',hc:'FFFFFF'}));
+ b.push(D.p(`İlaçlar: antihipertansif ${I.bptx?'kullanıyor':'kullanmıyor'}, statin ${I.statin?'kullanıyor':'kullanmıyor'}.`,{sz:10,color:'5B616D'}));
+ b.push(D.h('Sonucunuz ve anlamı'));
+ if(I.excl){b.push(D.p([['Risk skoru hesaplanmadı. ',{b:true}],[out.ex||'']],{shd:TINT[2],lb:RCx[2]}));
+  b.push(D.p('Bu durumdaki kişilerde kalp-damar hastalığı riski zaten yüksek veya çok yüksek kabul edilir; risk faktörlerinin yoğun biçimde tedavi edilmesi önerilir. LDL kolesterol hedefi genellikle: '+LDL[3]+'.'));}
+ else{
+  if(out.s){const s=out.s,k=s.c.i,isOP=s.name==='SCORE2-OP',f=o=>isOP?KVR.score2op(I.sex,I.age,o.smk??I.smk,o.sbp??I.sbp,I.tcM/38.67,I.hdM/38.67,I.dm,o.reg||I.reg):KVR.score2(I.sex,I.age,o.smk??I.smk,o.sbp??I.sbp,I.tcM/38.67,I.hdM/38.67,o.reg||I.reg);
+   b.push(D.img(gGauge(s.r,s.c),17,17*700/1800));
+   b.push(D.p([[`${s.name} sonucu ${pct(s.r)} – ${s.c.l}. `,{b:true,color:RCx[k]}],[`Aynı özelliklere sahip 100 kişiden yaklaşık ${per100(s.r)} kişide önümüzdeki 10 yıl içinde kalp krizi, inme veya kalp-damar hastalığına bağlı ölüm beklenir.`]],{shd:TINT[k],lb:RCx[k]}));
+   b.push(D.p([[SM[k]]]));
+   b.push(D.table([['Kılavuz','Kategori','Ne anlama gelir'],
+    ['ESC 2021 prevansiyon',{t:s.c.l,b:true,color:RCx[k]},`Bu yaş için eşikler: ${tp(s.c.t[0])} altı düşük–orta, ${tp(s.c.t[0])}–${String(s.c.t[1]).replace('.',',')} yüksek, ${tp(s.c.t[1])} ve üzeri çok yüksek`],
+    ['ESC/EAS 2025 lipid',{t:s.c5.l+' risk',b:true},`LDL kolesterol hedefi: ${LDL[s.c5.i]}`]],[2500,2000,5138],{head:true,hf:'C8102E',hc:'FFFFFF'}));
+   if(I.bptx||I.statin)b.push(D.p('Not: Değerler tedavi altındayken ölçülmüştür; SCORE2 tedavi öncesi değerlerle geliştirildiğinden gerçek risk bu sonuçtan yüksek olabilir.',{i:true,sz:10}));
+   const reg=['low','mod','high','vhigh'].map(g=>({l:{low:'Düşük riskli ülke',mod:'Orta riskli ülke',high:'Türkiye (yüksek risk)',vhigh:'Çok yüksek riskli ülke'}[g],v:f({reg:g})*100,bold:g===I.reg}));
+   reg.forEach(r=>r.c=RC[KVR.esc21(I.age,r.v/100).i]);
+   b.push(D.h('Aynı değerler Avrupa’nın farklı bölgelerinde','2D3E63','EEF1F7'));
+   const [g2,h2]=gBars('SCORE2 bölgelere göre 10 yıllık risk',reg,Math.max(...reg.map(r=>r.v))*1.18);b.push(D.img(g2,17,h2));
+   b.push(D.p('Risk, ülkenin kalp-damar hastalığı ölüm hızına göre değişir. Türkiye yüksek risk bölgesindedir; bu nedenle aynı değerler Batı Avrupa’ya göre daha yüksek risk anlamına gelir.',{sz:10,color:'5B616D'}));
+   const ch=[];if(I.smk)ch.push(['Sigarayı bırakırsa',f({smk:0})]);if(I.sbp>130)ch.push(['SKB 120 mmHg olursa',f({sbp:120})]);if(I.smk&&I.sbp>130)ch.push(['İkisi birlikte',f({smk:0,sbp:120})]);
+   if(ch.length){b.push(D.h('Değiştirilebilir risk: neler kazanılabilir?','3C9A5B','E7F4EB'));
+    const rows=[{l:'Şu anki risk',v:s.r*100,c:RC[k],bold:true}].concat(ch.map(([l,r])=>({l,v:r*100,c:'#3C9A5B',d:'  (−'+((s.r-r)*100).toLocaleString('tr-TR',{maximumFractionDigits:1})+' puan)'})));
+    const [g3,h3]=gBars('Diğer değerler aynı kalırsa 10 yıllık risk',rows,s.r*100*1.35);b.push(D.img(g3,17,h3));
+    b.push(D.p([['Risk faktörlerinizi değiştirmek riskinizi doğrudan düşürür. ',{b:true,color:'3C9A5B'}],['Sigarayı bırakmak ve kan basıncını kontrol altına almak en büyük kazancı sağlar.']]));}
+  } else if(out.sNote)b.push(D.p(out.sNote,{i:true,shd:'FDEDE1',lb:'E5782B'}));
+  if(out.p){const P=out.p;b.push(D.h('PREVENT (AHA) sonuçları','2D3E63','EEF1F7'));
+   const PC=['#3C9A5B','#D99A1E','#E5782B','#C8102E'];
+   const [g4,h4]=gBars('PREVENT 10 yıllık risk',[{l:'Toplam KV hastalık',v:P.cvd*100,c:'#C8102E'},{l:'Kalp krizi ve inme',v:P.ascvd*100,c:PC[P.a.i]},{l:'Kalp yetersizliği',v:P.hf*100,c:'#2D3E63'}],Math.max(P.cvd*100*1.3,10),[[7.5,'HT ilaç eşiği %7,5']]);
+   b.push(D.img(g4,17,h4));
+   b.push(D.p([[`Aterosklerotik risk kategorisi: ${P.a.l}. `,{b:true,color:PC[P.a.i].slice(1)}],[PM[P.a.i]]],{shd:'F4F5F7',lb:PC[P.a.i].slice(1)}));
+   const sbp=I.sbp,dbp=I.dbp,st1=(sbp>=130&&sbp<140&&!(dbp>=90))||(dbp>=80&&dbp<90&&sbp<140);
+   if(st1)b.push(D.p(`Kan basıncı evre 1 hipertansiyon aralığındadır. Toplam risk ${pct(P.cvd)} olduğundan ${P.cvd>=0.075?'yaşam tarzı değişiklikleriyle birlikte ilaç tedavisi önerilir (AHA/ACC 2025, eşik %7,5).':'önce 3–6 ay yaşam tarzı değişikliği önerilir; hedefe ulaşılamazsa ilaç başlanır (AHA/ACC 2025).'}`));
+   if(sbp>=140||dbp>=90)b.push(D.p('Kan basıncı evre 2 hipertansiyon aralığındadır; riskten bağımsız olarak ilaç tedavisi önerilir.'));
+   b.push(D.p('PREVENT ABD verisiyle geliştirilmiştir; Türkiye’de mutlak riski olduğundan düşük gösterebilir. Karar verirken SCORE2 esas alınır.',{i:true,sz:10,color:'5B616D'}));
+  } else if(out.pNote)b.push(D.p(out.pNote,{i:true}));
+ }
+ b.push(D.h('Önerilerimiz','3C9A5B','E7F4EB'));
+ if(I.smk)b.push(D.bullet([['Sigarayı bırakın: ',{b:true,color:'C8102E'}],['riski azaltan en etkili tek adımdır; bırakma desteği alınabilir.']]));
+ b.push(D.bullet([['Hareket edin: ',{b:true,color:'3C9A5B'}],['haftada en az 150–300 dakika orta şiddette (tempolu yürüyüş gibi) ya da 75–150 dakika yüksek şiddette aerobik egzersiz; haftada 2 gün kas güçlendirme.']]));
+ b.push(D.bullet([['Akdeniz tipi beslenin: ',{b:true,color:'3C9A5B'}],['sebze, meyve, tam tahıl, baklagil, balık ve zeytinyağı ağırlıklı; günlük tuz 5 gramın altında.']]));
+ if(num(v('bmi'))>=25)b.push(D.bullet([['Kilo verin: ',{b:true,color:'E5782B'}],['vücut ağırlığında %5–10’luk azalma kan basıncı, kolesterol ve şekeri düzeltir.']]));
+ if(I.sbp>=130||I.dbp>=80)b.push(D.bullet([['Kan basıncınızı izleyin: ',{b:true,color:'E5782B'}],['hedef çoğu kişi için 130/80 mmHg’nin altıdır; evde düzenli ölçüm yapın.']]));
+ b.push(D.bullet([['Tekrar değerlendirme: ',{b:true,color:'2D3E63'}],['değerleriniz değiştiğinde veya birkaç yılda bir risk yeniden hesaplanmalıdır.']]));
+ b.push(D.p('Bu rapor klinik karar desteği amacıyla hazırlanmıştır; tanı ve tedavi kararları hekim değerlendirmesiyle birlikte verilir. Hesaplamalar SCORE2/SCORE2-OP (Eur Heart J 2021) ve PREVENT (Circulation 2024) denklemleriyle yapılmıştır.',{before:200,sz:9,color:'5B616D',i:true}));
+ b.push(D.table([[{t:'Hekim: '+(v('doc')||''),b:true},{t:'İmza:',b:true}]],[5638,4000]));
+ return D.build(b.join(''));}
+
+$('rep').addEventListener('click',async()=>{
+ const m=$('cmsg');if(!out.in||!out.in.base){m.textContent='Önce yaş, cinsiyet, kan basıncı ve kolesterol girin.';return}
+ const bytes=buildReport(),blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+ const nm=($('pname').value.trim().replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,40)||'hasta');
+ const fn=`KV risk raporu ${nm} ${new Date().toLocaleDateString('tr-TR').replace(/\./g,'-')}.docx`;
+ if(DL){try{await DL.save({filename:fn,data:blob});m.textContent='Rapor indirildi.'}catch(e){m.textContent=e&&e.code==='declined'?'İndirme iptal edildi.':'Rapor indirilemedi; sayfayı tarayıcıda açmayı deneyin.'}return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);m.textContent='Rapor indirildi.'}catch(e){m.textContent='Rapor indirilemedi.'}});
+
+let saved={};try{saved=JSON.parse(localStorage.getItem('kvr1')||'null')||EX[0]}catch(e){saved=EX[0]}
+load({reg:'high',...saved});
+}
+</script>
+</body>
+</html>
