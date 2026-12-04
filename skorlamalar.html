@@ -11,7 +11,6 @@
   <link rel="stylesheet" href="css/style.css" />
 
   <style>
-    /* Skorlamalar sayfasına özel stiller */
     .scores-intro-note {
       margin-top: 2rem;
       padding: 1rem 1.25rem;
@@ -42,7 +41,6 @@
       align-self: flex-start;
     }
 
-    /* Araç açıldığında üstte çıkan geçiş çubuğu */
     .score-toolbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -153,7 +151,7 @@
           <p class="eyebrow">Klinik Araçlar</p>
           <h1>Klinik Risk Skorlamaları</h1>
           <p class="lead">
-            İç hastalıkları ve hepatoloji pratiğinde kullanılan etkileşimli risk hesaplama ve değerlendirme araçları.
+            İç hastalıkları, hepatoloji ve kardiyovasküler koruma pratiğinde kullanılan etkileşimli risk hesaplama ve değerlendirme araçları.
             Çalıştırmak istediğiniz skorlamayı aşağıdan seçebilirsiniz.
           </p>
         </div>
@@ -161,31 +159,8 @@
 
       <section class="section">
         <div class="container">
-          <div class="card-grid">
-            <article class="card">
-              <span class="score-card__tag">Hepatoloji · 7 Skor</span>
-              <h2 class="card__title" style="font-size: 1.35rem;">Karaciğer Risk Skorlaması</h2>
-              <p class="card__text">
-                FIB-4, NFS, APRI, BARD, Child–Pugh, MELD/MELD-Na ve ALBI skorlarını tek ekranda hesaplayın.
-                Canlı karaciğer modeli, hazır olgu örnekleri ve her skor için özet konu anlatımı içerir.
-              </p>
-              <button type="button" class="btn btn--primary score-card__btn" data-open-score="karaciger">
-                Karaciğer Risk Skorlamasını Aç
-              </button>
-            </article>
-
-            <article class="card">
-              <span class="score-card__tag">Ultrasonografi · Morfoloji</span>
-              <h2 class="card__title" style="font-size: 1.35rem;">Lenf Nodu Risk Skorlaması</h2>
-              <p class="card__text">
-                Lenf nodunda kısa ve uzun eksen oranını, Solbiati indeksini, ekojen hilus görünümünü ve
-                malignite açısından şekil bulgusunu etkileşimli B-mod USG çizimi üzerinde değerlendirin.
-              </p>
-              <button type="button" class="btn btn--primary score-card__btn" data-open-score="lenfnodu">
-                Lenf Nodu Risk Skorlamasını Aç
-              </button>
-            </article>
-          </div>
+          <!-- Kartlar aşağıdaki SCORES listesinden otomatik oluşturulur -->
+          <div class="card-grid card-grid--3" id="score-cards"></div>
 
           <p class="scores-intro-note">
             <strong>Bilgilendirme:</strong> Bu araçlar eğitim ve klinik değerlendirmeye destek amaçlıdır;
@@ -199,16 +174,11 @@
     <div id="scores-workspace" hidden>
       <div class="score-toolbar">
         <div class="container score-toolbar__inner">
-          <div class="score-toolbar__group">
+          <div class="score-toolbar__group" id="toolbar-buttons">
             <button type="button" class="tool-btn tool-btn--back" id="btn-back">
               ← Tüm Skorlamalar
             </button>
-            <button type="button" class="tool-btn" data-open-score="karaciger">
-              Karaciğer Risk Skorlaması
-            </button>
-            <button type="button" class="tool-btn" data-open-score="lenfnodu">
-              Lenf Nodu Risk Skorlaması
-            </button>
+            <!-- Geçiş butonları aşağıdaki SCORES listesinden otomatik oluşturulur -->
           </div>
           <a href="#" id="btn-external" class="tool-btn--ext" target="_blank" rel="noopener noreferrer">
             Ayrı Sekmede Aç ↗
@@ -245,25 +215,64 @@
   <script src="js/main.js"></script>
   <script>
     (function () {
-      // İleride yeni skor HTML'i eklediğinizde sadece buraya yeni satır eklersiniz
-      const SCORES = {
-        karaciger: {
-          src: 'skorlar/karaciger-risk.html',
-          title: 'Karaciğer Risk Skorlaması'
+      // =========================================================================
+      // YENİ SKOR EKLEMEK İÇİN SADECE BU LİSTENİN SONUNA YENİ BİR BLOK EKLEYİN.
+      // Açılış kartı ve üstteki geçiş butonu otomatik olarak oluşturulur.
+      // =========================================================================
+      const SCORES = [
+        {
+          id: 'karaciger',
+          tag: 'Hepatoloji · 7 Skor',
+          title: 'Karaciğer Risk Skorlaması',
+          desc: 'FIB-4, NFS, APRI, BARD, Child–Pugh, MELD/MELD-Na ve ALBI skorlarını tek ekranda hesaplayın. Canlı karaciğer modeli ve özet konu anlatımı içerir.',
+          src: 'skorlar/karaciger-risk.html'
         },
-        lenfnodu: {
-          src: 'skorlar/lenfnodu-risk.html',
-          title: 'Lenf Nodu Risk Skorlaması'
+        {
+          id: 'lenfnodu',
+          tag: 'Ultrasonografi · Morfoloji',
+          title: 'Lenf Nodu Risk Skorlaması',
+          desc: 'Lenf nodunda kısa ve uzun eksen oranını, Solbiati indeksini, ekojen hilus görünümünü ve şekil bulgusunu etkileşimli USG çizimiyle inceleyin.',
+          src: 'skorlar/lenfnodu-risk.html'
+        },
+        {
+          id: 'kv',
+          tag: 'Kardiyovasküler · SCORE2 & PREVENT',
+          title: 'Kardiyovasküler Risk Hesaplayıcı',
+          desc: 'SCORE2 / SCORE2-OP (ESC) ve PREVENT 10 yıllık (AHA) risklerini aynı formdan hesaplayın; özet kopyalayın veya hastaya özel Word raporu indirin.',
+          src: 'skorlar/kv-risk.html'
         }
-      };
+      ];
 
+      const cardsContainer = document.getElementById('score-cards');
+      const toolbarGroup = document.getElementById('toolbar-buttons');
       const introEl = document.getElementById('scores-intro');
       const workspaceEl = document.getElementById('scores-workspace');
       const frameEl = document.getElementById('score-frame');
       const backBtn = document.getElementById('btn-back');
       const extBtn = document.getElementById('btn-external');
-      const scoreButtons = document.querySelectorAll('[data-open-score]');
 
+      // 1. Kartları ve üst çubuk butonlarını SCORES listesinden otomatik oluştur
+      SCORES.forEach(function (item) {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML =
+          '<span class="score-card__tag">' + item.tag + '</span>' +
+          '<h2 class="card__title" style="font-size: 1.35rem;">' + item.title + '</h2>' +
+          '<p class="card__text">' + item.desc + '</p>' +
+          '<button type="button" class="btn btn--primary score-card__btn" data-open-score="' + item.id + '">' +
+            item.title + 'nı Aç' +
+          '</button>';
+        cardsContainer.appendChild(card);
+
+        const navBtn = document.createElement('button');
+        navBtn.type = 'button';
+        navBtn.className = 'tool-btn';
+        navBtn.dataset.openScore = item.id;
+        navBtn.textContent = item.title;
+        toolbarGroup.appendChild(navBtn);
+      });
+
+      const scoreButtons = document.querySelectorAll('[data-open-score]');
       let resizeObserver = null;
 
       function syncIframeHeight() {
@@ -282,7 +291,7 @@
       }
 
       function openScore(key) {
-        const item = SCORES[key];
+        const item = SCORES.find(function (s) { return s.id === key; });
         if (!item) return;
 
         introEl.hidden = true;
@@ -335,10 +344,10 @@
 
       backBtn.addEventListener('click', closeScore);
 
-      // URL'de ?arac=karaciger veya ?arac=lenfnodu varsa doğrudan o skor açılsın
+      // URL'de ?arac=karaciger / ?arac=lenfnodu / ?arac=kv varsa doğrudan aç
       const params = new URLSearchParams(window.location.search);
       const initial = params.get('arac');
-      if (initial && SCORES[initial]) {
+      if (initial) {
         openScore(initial);
       }
     })();
