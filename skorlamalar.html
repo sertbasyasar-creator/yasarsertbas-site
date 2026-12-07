@@ -160,7 +160,7 @@
       <section class="section">
         <div class="container">
           <!-- Kartlar aşağıdaki SCORES listesinden otomatik oluşturulur -->
-          <div class="card-grid card-grid--3" id="score-cards"></div>
+          <div class="card-grid" id="score-cards"></div>
 
           <p class="scores-intro-note">
             <strong>Bilgilendirme:</strong> Bu araçlar eğitim ve klinik değerlendirmeye destek amaçlıdır;
@@ -220,28 +220,35 @@
       // Açılış kartı ve üstteki geçiş butonu otomatik olarak oluşturulur.
       // =========================================================================
       const SCORES = [
-        {
-          id: 'karaciger',
-          tag: 'Hepatoloji · 7 Skor',
-          title: 'Karaciğer Risk Skorlaması',
-          desc: 'FIB-4, NFS, APRI, BARD, Child–Pugh, MELD/MELD-Na ve ALBI skorlarını tek ekranda hesaplayın. Canlı karaciğer modeli ve özet konu anlatımı içerir.',
-          src: 'skorlar/karaciger-risk.html'
-        },
-        {
-          id: 'lenfnodu',
-          tag: 'Ultrasonografi · Morfoloji',
-          title: 'Lenf Nodu Risk Skorlaması',
-          desc: 'Lenf nodunda kısa ve uzun eksen oranını, Solbiati indeksini, ekojen hilus görünümünü ve şekil bulgusunu etkileşimli USG çizimiyle inceleyin.',
-          src: 'skorlar/lenfnodu-risk.html'
-        },
-        {
-          id: 'kv',
-          tag: 'Kardiyovasküler · SCORE2 & PREVENT',
-          title: 'Kardiyovasküler Risk Hesaplayıcı',
-          desc: 'SCORE2 / SCORE2-OP (ESC) ve PREVENT 10 yıllık (AHA) risklerini aynı formdan hesaplayın; özet kopyalayın veya hastaya özel Word raporu indirin.',
-          src: 'skorlar/kv-risk.html'
-        }
-      ];
+     {
+       id: 'karaciger',
+       tag: 'Hepatoloji · 7 Skor',
+       title: 'Karaciğer Risk Skorlaması',
+       desc: 'FIB-4, NFS, APRI, BARD, Child–Pugh, MELD/MELD-Na ve ALBI skorlarını tek ekranda hesaplayın. Canlı karaciğer modeli ve özet konu anlatımı içerir.',
+       src: 'skorlar/karaciger-risk.html'
+     },
+     {
+       id: 'lenfnodu',
+       tag: 'Ultrasonografi · Morfoloji',
+       title: 'Lenf Nodu Risk Skorlaması',
+       desc: 'Lenf nodunda kısa ve uzun eksen oranını, Solbiati indeksini, ekojen hilus görünümünü ve şekil bulgusunu etkileşimli USG çizimiyle inceleyin.',
+       src: 'skorlar/lenfnodu-risk.html'
+     },
+     {
+       id: 'kv',
+       tag: 'Kardiyovasküler · SCORE2 & PREVENT',
+       title: 'Kardiyovasküler Risk Hesaplayıcı',
+       desc: 'SCORE2 / SCORE2-OP (ESC) ve PREVENT 10 yıllık (AHA) risklerini aynı formdan hesaplayın; özet kopyalayın veya hastaya özel Word raporu indirin.',
+       src: 'skorlar/kv-risk.html'
+     },
+     {
+       id: 'klinik',
+       tag: 'Çoklu Branş · Kapsamlı Paket',
+       title: 'Klinik Skor Hesaplayıcılar (Tüm Branşlar)',
+       desc: '14 branşta onlarca klinik skor, kan gazı, elektrolit bozuklukları, hemodiyaliz takibi, insülin pompası ve beslenme planlayıcı; PDF/Word rapor çıktısı.',
+       src: 'skorlar/klinik-skorlar.html'
+     }
+   ];
 
       const cardsContainer = document.getElementById('score-cards');
       const toolbarGroup = document.getElementById('toolbar-buttons');
