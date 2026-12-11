@@ -4319,7 +4319,7 @@ function renderExt(c){cur={c,v:{}};
  const f=$("#elxf");f.srcdoc=$("#elxsrc").textContent.replace(/ELXESscript/g,"</"+"script");
  f.onload=()=>{try{const d=f.contentDocument;d.documentElement.setAttribute("data-theme","light");if(f.contentWindow.location.hash!=="#"+c.ext)f.contentWindow.location.hash=c.ext;}catch(e){}};
  $("#back").onclick=()=>go("");app.querySelectorAll("[data-elx]").forEach(b=>b.onclick=()=>go(b.dataset.elx));window.scrollTo(0,0);}
-function renderCalc(c,v){if(c.ext)return renderExt(c);
+function renderCalc(c,v){try{if(window.parent&&window.parent.trackEvent)window.parent.trackEvent('click','klinik:'+c.id,'skorlamalar.html');}catch(e){} if(c.ext)return renderExt(c);
  cur={c,v:v||initVals(c)};
  app.innerHTML='<button class="back" id="back">‹ Tüm skorlar</button><h2 class="ctitle">'+esc(c.n)+'</h2><div class="csub">'+esc(c.d)+'<br>'+c.b.map(b=>'<span class="pill" style="--bc:'+BRC[b]+'">'+esc(BR[b])+'</span>').join("")+'</div>'+
  (CASES[c.id]?'<div class="cases"><span>Örnek vaka:</span>'+CASES[c.id].map((x,i)=>'<button class="chip" data-case="'+i+'">'+esc(x[0])+'</button>').join("")+'</div>':'')+(c.gate?'<div class="hdisc"><b>⚖ Yalnızca öneri — hasta bazında değerlendirilmelidir.</b> '+esc(HD_DISC.replace(/^YASAL UYARI: /,""))+'<label class="chk hgate"><input type="checkbox" id="hgate"'+(store.get("gate_"+c.id)?" checked":"")+'><span>Sağlık profesyoneliyim; önerilerin bağlayıcı olmadığını ve tedavi kararını hastaya özgü olarak kendim vereceğimi kabul ediyorum.</span></label></div>':'')+'<div class="form" id="form" style="--bc:'+BRC[c.b[0]]+'">'+(c.table?TB[c.table].form(cur.v):c.f.map(fieldHTML).join(""))+'</div>'+
