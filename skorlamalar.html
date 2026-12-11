@@ -309,6 +309,7 @@
         });
 
         extBtn.href = item.src;
+        if (window.trackEvent) window.trackEvent('click', 'skor:' + item.id);
         frameEl.title = item.title;
         frameEl.style.height = '760px';
         frameEl.src = item.src;
