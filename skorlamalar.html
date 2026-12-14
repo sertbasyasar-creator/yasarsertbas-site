@@ -41,10 +41,13 @@
       align-self: flex-start;
     }
 
+    /* Tek satır kompakt üst bar */
     .score-toolbar {
+      position: relative;
+      z-index: 30;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding-block: 0.85rem;
+      padding-block: 0.7rem;
     }
 
     .score-toolbar__inner {
@@ -52,24 +55,28 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.65rem;
     }
 
-    .score-toolbar__group {
+    .score-toolbar__left {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.55rem;
+      min-width: 0;
     }
 
     .tool-btn {
-      padding: 0.5rem 1.05rem;
+      padding: 0.48rem 1rem;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text-strong);
       font-size: 0.86rem;
       font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
       transition: background-color 0.2s, border-color 0.2s, color 0.2s;
     }
 
@@ -78,15 +85,106 @@
       color: var(--navy-700);
     }
 
-    .tool-btn.is-active {
-      background: var(--navy-700);
-      border-color: var(--navy-700);
-      color: #fff;
-    }
-
     .tool-btn--back {
       background: transparent;
       color: var(--muted);
+    }
+
+    /* Açılır skor değiştirme menüsü */
+    .score-switcher {
+      position: relative;
+    }
+
+    .score-switcher__btn {
+      background: var(--navy-700);
+      border-color: var(--navy-700);
+      color: #fff;
+      font-weight: 600;
+      max-width: min(460px, 78vw);
+    }
+
+    .score-switcher__btn:hover {
+      background: var(--navy-900);
+      border-color: var(--navy-900);
+      color: #fff;
+    }
+
+    .score-switcher__title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .score-switcher__caret {
+      font-size: 0.72rem;
+      opacity: 0.9;
+      flex: none;
+    }
+
+    .score-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: min(380px, 88vw);
+      max-height: 70vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 14px 32px -10px rgba(15, 31, 51, 0.24);
+      padding: 0.45rem;
+      z-index: 40;
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .score-menu__item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .score-menu__item:hover {
+      background: var(--navy-50);
+      border-color: var(--navy-100);
+    }
+
+    .score-menu__item.is-active {
+      background: var(--navy-50);
+      border-color: var(--navy-500);
+    }
+
+    .score-menu__name {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-strong);
+      line-height: 1.3;
+    }
+
+    .score-menu__tag {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--navy-700);
+      margin-bottom: 0.15rem;
+    }
+
+    .score-menu__check {
+      color: var(--navy-700);
+      font-weight: 700;
+      font-size: 0.95rem;
+      flex: none;
     }
 
     .tool-btn--ext {
@@ -98,6 +196,7 @@
       border: 1px solid var(--navy-200);
       background: var(--navy-50);
       font-weight: 500;
+      white-space: nowrap;
       cursor: pointer;
     }
 
@@ -181,11 +280,21 @@
     <div id="scores-workspace" hidden>
       <div class="score-toolbar">
         <div class="container score-toolbar__inner">
-          <div class="score-toolbar__group" id="toolbar-buttons">
+          <div class="score-toolbar__left">
             <button type="button" class="tool-btn tool-btn--back" id="btn-back">
               ← Tüm Skorlamalar
             </button>
+
+            <div class="score-switcher" id="score-switcher">
+              <button type="button" class="tool-btn score-switcher__btn" id="btn-switcher" aria-expanded="false" aria-haspopup="true">
+                <span aria-hidden="true">☰</span>
+                <span class="score-switcher__title" id="active-score-name">Skorlama Seçin</span>
+                <span class="score-switcher__caret" aria-hidden="true">▾</span>
+              </button>
+              <div class="score-menu" id="score-menu" hidden></div>
+            </div>
           </div>
+
           <a href="#" id="btn-external" class="tool-btn--ext" target="_blank" rel="noopener noreferrer">
             Ayrı Sekmede Aç ↗
           </a>
@@ -226,7 +335,6 @@
       const SB_URL = 'https://yofjclhlzidozmmckije.supabase.co';
       const SB_KEY = 'sb_publishable_Uq2qx67xIpJPfswN6WPQsQ_K3HDfZsR';
 
-      // Yerleşik 4 sabit skorlama
       const STATIC_SCORES = [
         {
           id: 'karaciger',
@@ -264,7 +372,10 @@
       let resizeObserver = null;
 
       const cardsContainer = document.getElementById('score-cards');
-      const toolbarGroup = document.getElementById('toolbar-buttons');
+      const menuContainer = document.getElementById('score-menu');
+      const switcherEl = document.getElementById('score-switcher');
+      const switcherBtn = document.getElementById('btn-switcher');
+      const activeNameEl = document.getElementById('active-score-name');
       const introEl = document.getElementById('scores-intro');
       const workspaceEl = document.getElementById('scores-workspace');
       const loadingEl = document.getElementById('score-loading');
@@ -278,9 +389,15 @@
         });
       }
 
+      function toggleMenu(forceState) {
+        const shouldOpen = typeof forceState === 'boolean' ? forceState : menuContainer.hidden;
+        menuContainer.hidden = !shouldOpen;
+        switcherBtn.setAttribute('aria-expanded', String(shouldOpen));
+      }
+
       function renderUI(activeKey) {
         cardsContainer.innerHTML = '';
-        toolbarGroup.querySelectorAll('[data-open-score]').forEach(function (b) { b.remove(); });
+        menuContainer.innerHTML = '';
 
         allScores.forEach(function (item) {
           const card = document.createElement('article');
@@ -294,12 +411,18 @@
             '</button>';
           cardsContainer.appendChild(card);
 
-          const navBtn = document.createElement('button');
-          navBtn.type = 'button';
-          navBtn.className = 'tool-btn' + (activeKey === item.id ? ' is-active' : '');
-          navBtn.dataset.openScore = item.id;
-          navBtn.textContent = item.title;
-          toolbarGroup.appendChild(navBtn);
+          const isCurrent = activeKey === item.id;
+          const menuItem = document.createElement('button');
+          menuItem.type = 'button';
+          menuItem.className = 'score-menu__item' + (isCurrent ? ' is-active' : '');
+          menuItem.dataset.openScore = item.id;
+          menuItem.innerHTML =
+            '<span>' +
+              '<span class="score-menu__tag">' + escHtml(item.tag) + '</span>' +
+              '<span class="score-menu__name">' + escHtml(item.title) + '</span>' +
+            '</span>' +
+            (isCurrent ? '<span class="score-menu__check" aria-hidden="true">✓</span>' : '');
+          menuContainer.appendChild(menuItem);
         });
       }
 
@@ -323,6 +446,10 @@
         if (!item) return;
 
         activeItem = item;
+        activeNameEl.textContent = item.title;
+        toggleMenu(false);
+        renderUI(key);
+
         introEl.hidden = true;
         workspaceEl.hidden = false;
 
@@ -331,16 +458,11 @@
           activeBlobUrl = null;
         }
 
-        document.querySelectorAll('[data-open-score]').forEach(function (btn) {
-          btn.classList.toggle('is-active', btn.dataset.openScore === key);
-        });
-
         if (window.trackEvent) window.trackEvent('click', 'skor:' + item.id);
 
         frameEl.title = item.title;
         frameEl.style.height = '760px';
 
-        // Yerleşik statik dosya ise doğrudan src ile aç
         if (item.src) {
           loadingEl.hidden = true;
           frameEl.hidden = false;
@@ -348,7 +470,6 @@
           frameEl.src = item.src;
           extBtn.href = item.src;
         } else {
-          // Admin panelinden eklenen dinamik HTML ise Supabase'den html_content çek ve srcdoc ile çalıştır
           loadingEl.hidden = false;
           frameEl.hidden = true;
           try {
@@ -386,15 +507,14 @@
           activeBlobUrl = null;
         }
         activeItem = null;
+        toggleMenu(false);
+        renderUI(null);
         frameEl.removeAttribute('srcdoc');
         frameEl.src = 'about:blank';
         loadingEl.hidden = true;
         frameEl.hidden = false;
         workspaceEl.hidden = true;
         introEl.hidden = false;
-        document.querySelectorAll('[data-open-score]').forEach(function (btn) {
-          btn.classList.remove('is-active');
-        });
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
@@ -411,25 +531,36 @@
         } catch (e) {}
       });
 
-      // Dinamik butonlara tıklamayı tek noktadan dinle
+      switcherBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        toggleMenu();
+      });
+
       document.addEventListener('click', function (e) {
         const btn = e.target.closest('[data-open-score]');
-        if (btn) openScore(btn.dataset.openScore);
+        if (btn) {
+          openScore(btn.dataset.openScore);
+          return;
+        }
+        if (!switcherEl.contains(e.target)) {
+          toggleMenu(false);
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') toggleMenu(false);
       });
 
       backBtn.addEventListener('click', closeScore);
 
-      // Başlangıçta sabit 4 skoru hemen çiz
       renderUI(null);
 
-      // URL parametresi varsa aç
       const params = new URLSearchParams(window.location.search);
       const initial = params.get('arac');
       if (initial && allScores.some(function (s) { return s.id === initial; })) {
         openScore(initial);
       }
 
-      // Supabase'den admin panelinden eklenen skorlamaları çekip devamına ekle
       fetch(SB_URL + '/rest/v1/custom_scores?select=id,tag,title,description&order=created_at.asc', {
         headers: { 'apikey': SB_KEY }
       })
