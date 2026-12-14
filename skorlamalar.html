@@ -98,6 +98,7 @@
       border: 1px solid var(--navy-200);
       background: var(--navy-50);
       font-weight: 500;
+      cursor: pointer;
     }
 
     .tool-btn--ext:hover {
@@ -110,6 +111,13 @@
       border: none;
       display: block;
       background: var(--bg);
+    }
+
+    .score-loading {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+      font-size: 0.95rem;
     }
 
     [hidden] {
@@ -159,7 +167,6 @@
 
       <section class="section">
         <div class="container">
-          <!-- Kartlar aşağıdaki SCORES listesinden otomatik oluşturulur -->
           <div class="card-grid" id="score-cards"></div>
 
           <p class="scores-intro-note">
@@ -170,7 +177,7 @@
       </section>
     </div>
 
-    <!-- AKTİF SKORLAMA ALANI (BUTONA BASINCA AÇILIR) -->
+    <!-- AKTİF SKORLAMA ALANI -->
     <div id="scores-workspace" hidden>
       <div class="score-toolbar">
         <div class="container score-toolbar__inner">
@@ -178,13 +185,14 @@
             <button type="button" class="tool-btn tool-btn--back" id="btn-back">
               ← Tüm Skorlamalar
             </button>
-            <!-- Geçiş butonları aşağıdaki SCORES listesinden otomatik oluşturulur -->
           </div>
           <a href="#" id="btn-external" class="tool-btn--ext" target="_blank" rel="noopener noreferrer">
             Ayrı Sekmede Aç ↗
           </a>
         </div>
       </div>
+
+      <div id="score-loading" class="score-loading" hidden>Skorlama yükleniyor...</div>
 
       <iframe
         id="score-frame"
@@ -215,72 +223,85 @@
   <script src="js/main.js"></script>
   <script>
     (function () {
-      // =========================================================================
-      // YENİ SKOR EKLEMEK İÇİN SADECE BU LİSTENİN SONUNA YENİ BİR BLOK EKLEYİN.
-      // Açılış kartı ve üstteki geçiş butonu otomatik olarak oluşturulur.
-      // =========================================================================
-      const SCORES = [
-     {
-       id: 'karaciger',
-       tag: 'Hepatoloji · 7 Skor',
-       title: 'Karaciğer Risk Skorlaması',
-       desc: 'FIB-4, NFS, APRI, BARD, Child–Pugh, MELD/MELD-Na ve ALBI skorlarını tek ekranda hesaplayın. Canlı karaciğer modeli ve özet konu anlatımı içerir.',
-       src: 'skorlar/karaciger-risk.html'
-     },
-     {
-       id: 'lenfnodu',
-       tag: 'Ultrasonografi · Morfoloji',
-       title: 'Lenf Nodu Risk Skorlaması',
-       desc: 'Lenf nodunda kısa ve uzun eksen oranını, Solbiati indeksini, ekojen hilus görünümünü ve şekil bulgusunu etkileşimli USG çizimiyle inceleyin.',
-       src: 'skorlar/lenfnodu-risk.html'
-     },
-     {
-       id: 'kv',
-       tag: 'Kardiyovasküler · SCORE2 & PREVENT',
-       title: 'Kardiyovasküler Risk Hesaplayıcı',
-       desc: 'SCORE2 / SCORE2-OP (ESC) ve PREVENT 10 yıllık (AHA) risklerini aynı formdan hesaplayın; özet kopyalayın veya hastaya özel Word raporu indirin.',
-       src: 'skorlar/kv-risk.html'
-     },
-     {
-       id: 'klinik',
-       tag: 'Çoklu Branş · Kapsamlı Paket',
-       title: 'Klinik Skor Hesaplayıcılar (Tüm Branşlar)',
-       desc: '14 branşta onlarca klinik skor, kan gazı, elektrolit bozuklukları, hemodiyaliz takibi, insülin pompası ve beslenme planlayıcı; PDF/Word rapor çıktısı.',
-       src: 'skorlar/klinik-skorlar.html'
-     }
-   ];
+      const SB_URL = 'https://yofjclhlzidozmmckije.supabase.co';
+      const SB_KEY = 'sb_publishable_Uq2qx67xIpJPfswN6WPQsQ_K3HDfZsR';
+
+      // Yerleşik 4 sabit skorlama
+      const STATIC_SCORES = [
+        {
+          id: 'karaciger',
+          tag: 'Hepatoloji · 7 Skor',
+          title: 'Karaciğer Risk Skorlaması',
+          desc: 'FIB-4, NFS, APRI, BARD, Child–Pugh, MELD/MELD-Na ve ALBI skorlarını tek ekranda hesaplayın. Canlı karaciğer modeli ve özet konu anlatımı içerir.',
+          src: 'skorlar/karaciger-risk.html'
+        },
+        {
+          id: 'lenfnodu',
+          tag: 'Ultrasonografi · Morfoloji',
+          title: 'Lenf Nodu Risk Skorlaması',
+          desc: 'Lenf nodunda kısa ve uzun eksen oranını, Solbiati indeksini, ekojen hilus görünümünü ve şekil bulgusunu etkileşimli USG çizimiyle inceleyin.',
+          src: 'skorlar/lenfnodu-risk.html'
+        },
+        {
+          id: 'kv',
+          tag: 'Kardiyovasküler · SCORE2 & PREVENT',
+          title: 'Kardiyovasküler Risk Hesaplayıcı',
+          desc: 'SCORE2 / SCORE2-OP (ESC) ve PREVENT 10 yıllık (AHA) risklerini aynı formdan hesaplayın; özet kopyalayın veya hastaya özel Word raporu indirin.',
+          src: 'skorlar/kv-risk.html'
+        },
+        {
+          id: 'klinik',
+          tag: 'Çoklu Branş · Kapsamlı Paket',
+          title: 'Klinik Skor Hesaplayıcılar (Tüm Branşlar)',
+          desc: '14 branşta onlarca klinik skor, kan gazı, elektrolit bozuklukları, hemodiyaliz takibi, insülin pompası ve beslenme planlayıcı; PDF/Word rapor çıktısı.',
+          src: 'skorlar/klinik-skorlar.html'
+        }
+      ];
+
+      let allScores = STATIC_SCORES.slice();
+      let activeItem = null;
+      let activeBlobUrl = null;
+      let resizeObserver = null;
 
       const cardsContainer = document.getElementById('score-cards');
       const toolbarGroup = document.getElementById('toolbar-buttons');
       const introEl = document.getElementById('scores-intro');
       const workspaceEl = document.getElementById('scores-workspace');
+      const loadingEl = document.getElementById('score-loading');
       const frameEl = document.getElementById('score-frame');
       const backBtn = document.getElementById('btn-back');
       const extBtn = document.getElementById('btn-external');
 
-      // 1. Kartları ve üst çubuk butonlarını SCORES listesinden otomatik oluştur
-      SCORES.forEach(function (item) {
-        const card = document.createElement('article');
-        card.className = 'card';
-        card.innerHTML =
-          '<span class="score-card__tag">' + item.tag + '</span>' +
-          '<h2 class="card__title" style="font-size: 1.35rem;">' + item.title + '</h2>' +
-          '<p class="card__text">' + item.desc + '</p>' +
-          '<button type="button" class="btn btn--primary score-card__btn" data-open-score="' + item.id + '">' +
-            item.title + 'nı Aç' +
-          '</button>';
-        cardsContainer.appendChild(card);
+      function escHtml(s) {
+        return String(s ?? '').replace(/[&<>"]/g, function (m) {
+          return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[m];
+        });
+      }
 
-        const navBtn = document.createElement('button');
-        navBtn.type = 'button';
-        navBtn.className = 'tool-btn';
-        navBtn.dataset.openScore = item.id;
-        navBtn.textContent = item.title;
-        toolbarGroup.appendChild(navBtn);
-      });
+      function renderUI(activeKey) {
+        cardsContainer.innerHTML = '';
+        toolbarGroup.querySelectorAll('[data-open-score]').forEach(function (b) { b.remove(); });
 
-      const scoreButtons = document.querySelectorAll('[data-open-score]');
-      let resizeObserver = null;
+        allScores.forEach(function (item) {
+          const card = document.createElement('article');
+          card.className = 'card';
+          card.innerHTML =
+            '<span class="score-card__tag">' + escHtml(item.tag) + '</span>' +
+            '<h2 class="card__title" style="font-size: 1.35rem;">' + escHtml(item.title) + '</h2>' +
+            '<p class="card__text">' + escHtml(item.desc) + '</p>' +
+            '<button type="button" class="btn btn--primary score-card__btn" data-open-score="' + escHtml(item.id) + '">' +
+              'Aracı Aç' +
+            '</button>';
+          cardsContainer.appendChild(card);
+
+          const navBtn = document.createElement('button');
+          navBtn.type = 'button';
+          navBtn.className = 'tool-btn' + (activeKey === item.id ? ' is-active' : '');
+          navBtn.dataset.openScore = item.id;
+          navBtn.textContent = item.title;
+          toolbarGroup.appendChild(navBtn);
+        });
+      }
 
       function syncIframeHeight() {
         try {
@@ -297,22 +318,60 @@
         }
       }
 
-      function openScore(key) {
-        const item = SCORES.find(function (s) { return s.id === key; });
+      async function openScore(key) {
+        const item = allScores.find(function (s) { return s.id === key; });
         if (!item) return;
 
+        activeItem = item;
         introEl.hidden = true;
         workspaceEl.hidden = false;
 
-        scoreButtons.forEach(function (btn) {
+        if (activeBlobUrl) {
+          URL.revokeObjectURL(activeBlobUrl);
+          activeBlobUrl = null;
+        }
+
+        document.querySelectorAll('[data-open-score]').forEach(function (btn) {
           btn.classList.toggle('is-active', btn.dataset.openScore === key);
         });
 
-        extBtn.href = item.src;
         if (window.trackEvent) window.trackEvent('click', 'skor:' + item.id);
+
         frameEl.title = item.title;
         frameEl.style.height = '760px';
-        frameEl.src = item.src;
+
+        // Yerleşik statik dosya ise doğrudan src ile aç
+        if (item.src) {
+          loadingEl.hidden = true;
+          frameEl.hidden = false;
+          frameEl.removeAttribute('srcdoc');
+          frameEl.src = item.src;
+          extBtn.href = item.src;
+        } else {
+          // Admin panelinden eklenen dinamik HTML ise Supabase'den html_content çek ve srcdoc ile çalıştır
+          loadingEl.hidden = false;
+          frameEl.hidden = true;
+          try {
+            if (!item.htmlContent) {
+              const res = await fetch(SB_URL + '/rest/v1/custom_scores?id=eq.' + encodeURIComponent(item.dbId) + '&select=html_content', {
+                headers: { 'apikey': SB_KEY }
+              });
+              const rows = await res.json();
+              if (!rows || !rows[0] || !rows[0].html_content) throw new Error('HTML içeriği bulunamadı.');
+              item.htmlContent = rows[0].html_content;
+            }
+            const blob = new Blob([item.htmlContent], { type: 'text/html;charset=utf-8' });
+            activeBlobUrl = URL.createObjectURL(blob);
+            extBtn.href = activeBlobUrl;
+
+            frameEl.removeAttribute('src');
+            frameEl.srcdoc = item.htmlContent;
+            loadingEl.hidden = true;
+            frameEl.hidden = false;
+          } catch (err) {
+            loadingEl.textContent = 'Skorlama yüklenemedi: ' + err.message;
+          }
+        }
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -322,17 +381,25 @@
           resizeObserver.disconnect();
           resizeObserver = null;
         }
+        if (activeBlobUrl) {
+          URL.revokeObjectURL(activeBlobUrl);
+          activeBlobUrl = null;
+        }
+        activeItem = null;
+        frameEl.removeAttribute('srcdoc');
         frameEl.src = 'about:blank';
+        loadingEl.hidden = true;
+        frameEl.hidden = false;
         workspaceEl.hidden = true;
         introEl.hidden = false;
-        scoreButtons.forEach(function (btn) {
+        document.querySelectorAll('[data-open-score]').forEach(function (btn) {
           btn.classList.remove('is-active');
         });
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       frameEl.addEventListener('load', function () {
-        if (frameEl.getAttribute('src') === 'about:blank') return;
+        if (!frameEl.hasAttribute('srcdoc') && frameEl.getAttribute('src') === 'about:blank') return;
         syncIframeHeight();
         try {
           const doc = frameEl.contentWindow.document;
@@ -344,20 +411,48 @@
         } catch (e) {}
       });
 
-      scoreButtons.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          openScore(btn.dataset.openScore);
-        });
+      // Dinamik butonlara tıklamayı tek noktadan dinle
+      document.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-open-score]');
+        if (btn) openScore(btn.dataset.openScore);
       });
 
       backBtn.addEventListener('click', closeScore);
 
-      // URL'de ?arac=karaciger / ?arac=lenfnodu / ?arac=kv varsa doğrudan aç
+      // Başlangıçta sabit 4 skoru hemen çiz
+      renderUI(null);
+
+      // URL parametresi varsa aç
       const params = new URLSearchParams(window.location.search);
       const initial = params.get('arac');
-      if (initial) {
+      if (initial && allScores.some(function (s) { return s.id === initial; })) {
         openScore(initial);
       }
+
+      // Supabase'den admin panelinden eklenen skorlamaları çekip devamına ekle
+      fetch(SB_URL + '/rest/v1/custom_scores?select=id,tag,title,description&order=created_at.asc', {
+        headers: { 'apikey': SB_KEY }
+      })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (rows) {
+          if (!Array.isArray(rows) || rows.length === 0) return;
+          const extras = rows.map(function (r) {
+            return {
+              id: 'db_' + r.id,
+              dbId: r.id,
+              tag: r.tag,
+              title: r.title,
+              desc: r.description
+            };
+          });
+          allScores = STATIC_SCORES.concat(extras);
+          renderUI(activeItem ? activeItem.id : null);
+
+          if (!activeItem && initial && allScores.some(function (s) { return s.id === initial; })) {
+            openScore(initial);
+          }
+        })
+        .catch(function () {});
     })();
   </script>
 </body>
