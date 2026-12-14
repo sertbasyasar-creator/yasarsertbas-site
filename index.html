@@ -86,6 +86,7 @@
           <li><a href="yayinlar.html">Yayınlar</a></li>
           <li><a href="indirilebilir.html">İndirilebilir</a></li>
           <li><a href="lenfadenopatiler.html">Lenfadenopatiler</a></li>
+          <li><a href="skorlamalar.html">Skorlamalar</a></li>
           <li><a href="iletisim.html">İletişim</a></li>
         </ul>
       </nav>
@@ -95,9 +96,10 @@
   <!-- SLIDER İÇİN POP-UP (MODAL) YAPISI -->
   <div id="sliderModal" class="custom-modal-overlay" onclick="closeModal(event)">
     <div class="custom-modal-box" onclick="event.stopPropagation()">
-      <button class="close-modal-btn" onclick="closeModal(event)">✕</button>
+      <button class="close-modal-btn" onclick="closeModal(event)" aria-label="Kapat">✕</button>
       <h2 id="modalTitle" class="modal-title"></h2>
       <div id="modalContent" class="modal-content"></div>
+      <div id="modalActions" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 1.5rem;"></div>
     </div>
   </div>
 
@@ -106,19 +108,17 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
   <script>
-    // Slider verilerini globalde tutalım ki Pop-up butonları erişebilsin
-    let globalHeroData = []; 
+    let globalHeroData = [];
 
     document.addEventListener('DOMContentLoaded', async () => {
-      
       // --- 1. SLIDER'I YÜKLE ---
       const heroSection = document.getElementById('heroSection');
       try {
         const { data: heroContent } = await supabaseClient.from('hero_content').select('*').order('created_at', { ascending: false });
-        
+
         if (heroContent && heroContent.length > 0) {
-          globalHeroData = heroContent; // Veriyi global değişkene ata
-          
+          globalHeroData = heroContent;
+
           let slidesHtml = heroContent.map((item, index) => `
             <div class="slide-item">
               ${item.image_url ? `<img src="${item.image_url}" alt="${item.title}" class="slide-image">` : ''}
@@ -127,10 +127,8 @@
                 <p class="slide-text slider-text-clamp">${item.content}</p>
                 <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
                   <button onclick="openModal(${index})" class="btn btn--primary">Devamını Oku</button>
-                  
-                  ${item.pdf_url ? `<a href="${item.pdf_url}" class="btn btn--ghost" target="_blank" download>Dokümanı İndir</a>` : ''}
-                  
-                  ${item.link_url ? `<a href="${item.link_url}" class="btn btn--ghost" target="_blank">İçeriğe Git</a>` : ''}
+                  ${item.pdf_url ? `<a href="${item.pdf_url}" class="btn btn--ghost" target="_blank" rel="noopener noreferrer" download>Dokümanı İndir</a>` : ''}
+                  ${item.link_url ? `<a href="${item.link_url}" class="btn btn--ghost" target="_blank" rel="noopener noreferrer">İçeriğe Git</a>` : ''}
                 </div>
               </div>
             </div>
@@ -147,10 +145,9 @@
             </div>
           `;
 
-          // Slider Kaydırma Mantığı
           const track = document.getElementById('sliderTrack');
           const dots = document.querySelectorAll('.dot');
-          
+
           track.addEventListener('scroll', () => {
             const scrollPos = track.scrollLeft;
             const slideWidth = track.offsetWidth;
@@ -161,11 +158,10 @@
           window.goToSlide = (index) => {
             track.scrollTo({ left: track.offsetWidth * index, behavior: 'smooth' });
           };
-          
-          // OTOMATİK KAYDIRMA (AUTOPLAY)
+
           let currentSlide = 0;
           let slideInterval;
-          
+
           function startAutoPlay() {
             if (heroContent.length <= 1) return;
             slideInterval = setInterval(() => {
@@ -177,11 +173,9 @@
           track.addEventListener('touchstart', () => clearInterval(slideInterval));
           track.addEventListener('mouseenter', () => clearInterval(slideInterval));
           track.addEventListener('mouseleave', startAutoPlay);
-          
+
           startAutoPlay();
-          
         } else {
-          // İçerik yoksa o alanı tamamen gizle (DÜZELTİLEN KISIM BURASI)
           heroSection.style.display = 'none';
         }
       } catch (err) {
@@ -199,9 +193,9 @@
             newsContainer.innerHTML = news.map(n => `
               <article class="card">
                 <p class="card__meta">${n.source}</p>
-                <h3 class="card__title"><a href="${n.url}" target="_blank">${n.title}</a></h3>
+                <h3 class="card__title"><a href="${n.url}" target="_blank" rel="noopener noreferrer">${n.title}</a></h3>
                 <p class="card__text"></p>
-                <a href="${n.url}" target="_blank" class="card__link">Haberi Oku →</a>
+                <a href="${n.url}" target="_blank" rel="noopener noreferrer" class="card__link">Haberi Oku →</a>
               </article>
             `).join('');
           } else {
@@ -222,7 +216,7 @@
           if (files && files.length > 0) {
             filesContainer.innerHTML = files.map(f => `
               <li>
-                <a class="file-item" href="${f.file_url}" target="_blank" download>
+                <a class="file-item" href="${f.file_url}" target="_blank" rel="noopener noreferrer" download>
                   <span class="file-item__icon">PDF</span>
                   <span class="file-item__body">
                     <span class="file-item__title">${f.title}</span>
@@ -244,17 +238,48 @@
     window.openModal = (index) => {
       const item = globalHeroData[index];
       if (!item) return;
-      
+
       document.getElementById('modalTitle').textContent = item.title;
       document.getElementById('modalContent').textContent = item.content;
+
+      const actionsEl = document.getElementById('modalActions');
+      actionsEl.innerHTML = '';
+
+      if (item.link_url) {
+        const a = document.createElement('a');
+        a.href = item.link_url;
+        a.className = 'btn btn--primary';
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = 'İçeriğe Git →';
+        actionsEl.appendChild(a);
+      }
+
+      if (item.pdf_url) {
+        const pdfA = document.createElement('a');
+        pdfA.href = item.pdf_url;
+        pdfA.className = 'btn btn--ghost';
+        pdfA.target = '_blank';
+        pdfA.rel = 'noopener noreferrer';
+        pdfA.setAttribute('download', '');
+        pdfA.textContent = 'Dokümanı İndir';
+        actionsEl.appendChild(pdfA);
+      }
+
+      actionsEl.style.display = actionsEl.children.length > 0 ? 'flex' : 'none';
+
       document.getElementById('sliderModal').classList.add('active');
-      document.body.style.overflow = 'hidden'; 
+      document.body.style.overflow = 'hidden';
     };
 
-    window.closeModal = (event) => {
+    window.closeModal = () => {
       document.getElementById('sliderModal').classList.remove('active');
-      document.body.style.overflow = 'auto'; 
+      document.body.style.overflow = 'auto';
     };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') window.closeModal();
+    });
   </script>
 </body>
 </html>
