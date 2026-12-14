@@ -39,7 +39,6 @@
     .bulk-delete-btn:disabled { background: #fca5a5; cursor: not-allowed; }
     .custom-checkbox { width: 18px; height: 18px; cursor: pointer; accent-color: var(--navy-700); }
 
-    /* İstatistikler Sekmesi Stilleri */
     .stats-top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
     .stats-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 24px; }
     .stats-kpi { background: var(--navy-50); border: 1px solid var(--navy-100); border-radius: 10px; padding: 14px 16px; }
@@ -87,6 +86,7 @@
         <button id="btnTabFile" class="btn btn--ghost btn--sm" onclick="showTab('fileForm', 'btnTabFile')">Dosya/Sunum Ekle</button>
         <button id="btnTabNews" class="btn btn--ghost btn--sm" onclick="showTab('newsForm', 'btnTabNews')">Haber Ekle</button>
         <button id="btnTabHero" class="btn btn--ghost btn--sm" onclick="showTab('heroForm', 'btnTabHero')">Ana Sayfa İçeriği Ekle</button>
+        <button id="btnTabScore" class="btn btn--ghost btn--sm" onclick="showTab('scoreForm', 'btnTabScore')">Skorlama Ekle</button>
         <button id="btnTabManage" class="btn btn--ghost btn--sm" onclick="showTab('manageForm', 'btnTabManage')">İçerikleri Yönet / Sil</button>
         <button id="btnTabStats" class="btn btn--ghost btn--sm" onclick="showTab('statsForm', 'btnTabStats')">İstatistikler</button>
       </div>
@@ -171,6 +171,30 @@
       </form>
     </div>
 
+    <!-- YENİ SKORLAMA HTML EKLEME FORMU -->
+    <div id="scoreForm" class="admin-card hidden">
+      <h3>Yeni Skorlama Aracı Ekle (.html)</h3>
+      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 18px;">
+        Buradan yüklediğiniz bağımsız skorlama HTML dosyası otomatik olarak <strong>Skorlamalar</strong> sayfasındaki kartların ve üst geçiş çubuğunun sonuna eklenir.
+      </p>
+      <form id="addScoreForm">
+        <label class="admin-label">Skorlama Başlığı (Buton ve Kartta Görünecek İsim)</label>
+        <input type="text" id="scoreTitle" class="admin-input" required placeholder="Örn: Tiroid Nodülü Risk Değerlendirmesi" />
+
+        <label class="admin-label">Kategori / Etiket</label>
+        <input type="text" id="scoreTag" class="admin-input" required placeholder="Örn: Endokrinoloji · USG & Skor" />
+
+        <label class="admin-label">Kısa Açıklama (Kartta Görünecek Özet)</label>
+        <textarea id="scoreDesc" class="admin-input" rows="3" required placeholder="Bu araç ne işe yarar? 1-2 cümlelik özet yazın..."></textarea>
+
+        <label class="admin-label">HTML Dosyası Seç (.html)</label>
+        <input type="file" id="scoreFile" class="admin-input" accept=".html,.htm" required />
+
+        <button type="submit" class="btn btn--primary" style="margin-top: 10px;">Skorlamayı Yayınla</button>
+        <p id="scoreMsg" style="margin-top: 10px; font-weight: 600;"></p>
+      </form>
+    </div>
+
     <!-- İÇERİK YÖNETİMİ VE SİLME -->
     <div id="manageForm" class="admin-card hidden">
       <h3>Mevcut İçerikleri Yönet</h3>
@@ -180,6 +204,7 @@
         <button class="filter-btn" onclick="filterManageList('hero_content', this)">Ana Sayfa İçeriği</button>
         <button class="filter-btn" onclick="filterManageList('news', this)">Haber İçeriği</button>
         <button class="filter-btn" onclick="filterManageList('downloads', this)">Dosya/Sunum İçeriği</button>
+        <button class="filter-btn" onclick="filterManageList('custom_scores', this)">Özel Skorlamalar</button>
       </div>
       <input type="text" id="manageSearch" class="admin-input" placeholder="Başlık ile ara..." style="margin-bottom: 15px;">
       <div class="bulk-actions">
@@ -225,14 +250,13 @@
       return String(s ?? '').replace(/[&<>"]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[m]));
     }
 
-    // SEKME DEĞİŞTİRME
     function showTab(formId, btnId) {
-      ['pubForm', 'fileForm', 'newsForm', 'heroForm', 'manageForm', 'statsForm'].forEach(id => {
+      ['pubForm', 'fileForm', 'newsForm', 'heroForm', 'scoreForm', 'manageForm', 'statsForm'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
       });
       document.getElementById(formId).classList.remove('hidden');
 
-      ['btnTabPub', 'btnTabFile', 'btnTabNews', 'btnTabHero', 'btnTabManage', 'btnTabStats'].forEach(id => {
+      ['btnTabPub', 'btnTabFile', 'btnTabNews', 'btnTabHero', 'btnTabScore', 'btnTabManage', 'btnTabStats'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.classList.remove('btn--primary'); el.classList.add('btn--ghost'); }
       });
@@ -244,7 +268,6 @@
       if (formId === 'statsForm') { loadStats(); }
     }
 
-    // OTURUM KONTROLÜ
     async function checkUser() {
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (session) {
@@ -344,8 +367,46 @@
       finally { btn.textContent = "İçeriği Kaydet"; }
     };
 
+    // YENİ SKORLAMA HTML KAYDETME
+    document.getElementById('addScoreForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      const msgEl = document.getElementById('scoreMsg');
+      const fileInput = document.getElementById('scoreFile');
+      const file = fileInput.files[0];
+
+      btn.textContent = "Yükleniyor...";
+      msgEl.textContent = "";
+
+      try {
+        if (!file) throw new Error("Lütfen bir HTML dosyası seçin.");
+        if (file.size > 5 * 1024 * 1024) throw new Error("Dosya boyutu 5 MB'dan küçük olmalıdır.");
+
+        const htmlText = await file.text();
+        if (!htmlText || !htmlText.trim()) throw new Error("Seçilen HTML dosyası boş.");
+
+        const { error } = await supabaseClient.from('custom_scores').insert([{
+          title: document.getElementById('scoreTitle').value.trim(),
+          tag: document.getElementById('scoreTag').value.trim(),
+          description: document.getElementById('scoreDesc').value.trim(),
+          html_content: htmlText
+        }]);
+        if (error) throw error;
+
+        msgEl.style.color = "green";
+        msgEl.textContent = "Skorlama yayınlandı! Artık Skorlamalar sayfanızda otomatik görünecek.";
+        e.target.reset();
+      } catch (err) {
+        msgEl.style.color = "red";
+        msgEl.textContent = "Hata: " + err.message;
+      } finally {
+        btn.textContent = "Skorlamayı Yayınla";
+      }
+    };
+
     // --- İÇERİK YÖNETİMİ ---
     let allManageItems = [];
+    let currentManageFilter = 'all';
 
     async function loadManageList() {
       const listEl = document.getElementById('manageList');
@@ -357,6 +418,7 @@
         const files = await supabaseClient.from('downloads').select('id, title');
         const news = await supabaseClient.from('news').select('id, title');
         const hero = await supabaseClient.from('hero_content').select('id, title');
+        const scores = await supabaseClient.from('custom_scores').select('id, title');
 
         const addItems = (data, table, type) => {
           if (data) data.forEach(item => allManageItems.push({ id: item.id, title: item.title, table: table, typeName: type }));
@@ -366,8 +428,9 @@
         addItems(files.data, 'downloads', 'İndirilebilir Dosya');
         addItems(news.data, 'news', 'Haber');
         addItems(hero.data, 'hero_content', 'Ana Sayfa Slider İçeriği');
+        addItems(scores.data, 'custom_scores', 'Özel Skorlama');
 
-        renderManageList('all');
+        renderManageList(currentManageFilter);
         updateSelectionCount();
       } catch (err) {
         listEl.innerHTML = `<p style="color: red;">Sistem Hatası: ${err.message}</p>`;
@@ -404,17 +467,11 @@
     }
 
     document.getElementById('manageSearch').addEventListener('input', function() {
-      const activeBtn = document.querySelector('#manageForm .filter-btn.active');
-      const text = activeBtn ? activeBtn.textContent : 'Tümü';
-      let filterType = 'all';
-      if (text.includes('Yayın')) filterType = 'publications';
-      else if (text.includes('Ana Sayfa')) filterType = 'hero_content';
-      else if (text.includes('Haber')) filterType = 'news';
-      else if (text.includes('Dosya')) filterType = 'downloads';
-      renderManageList(filterType);
+      renderManageList(currentManageFilter);
     });
 
     function filterManageList(type, btn) {
+      currentManageFilter = type;
       document.querySelectorAll('#manageForm .filter-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       renderManageList(type);
@@ -523,6 +580,12 @@
       box.innerHTML = '<p>İstatistikler yükleniyor...</p>';
 
       try {
+        // Özel skor isimlerini de çek (istatistiklerde gerçek adıyla görünsün)
+        const { data: customScores } = await supabaseClient.from('custom_scores').select('id, title');
+        if (customScores) {
+          customScores.forEach(s => { SCORE_LABELS['skor:db_' + s.id] = s.title; });
+        }
+
         let query = supabaseClient.from('page_events').select('*').order('created_at', { ascending: false }).limit(5000);
         if (statsDays > 0) {
           const d = new Date();
@@ -550,7 +613,6 @@
         const mobileCount = pageviews.filter(r => r.device === 'mobile').length;
         const mobilePct = pageviews.length ? Math.round((mobileCount / pageviews.length) * 100) : 0;
 
-        // Sayfa bazlı gruplama
         const byPage = {};
         pageviews.forEach(r => {
           if (!byPage[r.page]) byPage[r.page] = { views: 0, visitors: new Set() };
@@ -560,7 +622,6 @@
         const pageRows = Object.entries(byPage).sort((a, b) => b[1].views - a[1].views);
         const maxPageViews = pageRows.length ? pageRows[0][1].views : 1;
 
-        // Ana skor araçları vs Klinik alt skorlar
         const byTool = {};
         const bySubScore = {};
         clicks.forEach(r => {
@@ -574,7 +635,6 @@
         const toolRows = Object.entries(byTool).sort((a, b) => b[1] - a[1]);
         const subRows = Object.entries(bySubScore).sort((a, b) => b[1] - a[1]);
 
-        // İndirmeler
         const byDl = {};
         downloads.forEach(r => {
           const t = r.target || 'Dosya';
@@ -582,7 +642,6 @@
         });
         const dlRows = Object.entries(byDl).sort((a, b) => b[1] - a[1]);
 
-        // Günlük dağılım (son 14 gün)
         const byDay = {};
         data.forEach(r => {
           const dayKey = new Date(r.created_at).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
