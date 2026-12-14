@@ -10,6 +10,56 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    /* Slider yönlendirme okları */
+    .slider-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 5;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--navy-900);
+      font-size: 1.5rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+      transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+    }
+
+    .slider-arrow:hover {
+      background: var(--navy-700);
+      border-color: var(--navy-700);
+      color: #fff;
+    }
+
+    .slider-arrow--prev { left: 6px; }
+    .slider-arrow--next { right: 6px; }
+
+    @media (min-width: 768px) {
+      .hero-slider-section.has-arrows .slide-item {
+        padding-inline: 3.25rem;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .slider-arrow {
+        width: 34px;
+        height: 34px;
+        font-size: 1.25rem;
+        top: 120px;
+        background: rgba(255, 255, 255, 0.88);
+      }
+      .slider-arrow--prev { left: 10px; }
+      .slider-arrow--next { right: 10px; }
+    }
+  </style>
 </head>
 <body>
 
@@ -118,6 +168,8 @@
 
         if (heroContent && heroContent.length > 0) {
           globalHeroData = heroContent;
+          const hasMultiple = heroContent.length > 1;
+          if (hasMultiple) heroSection.classList.add('has-arrows');
 
           let slidesHtml = heroContent.map((item, index) => `
             <div class="slide-item">
@@ -138,37 +190,46 @@
 
           heroSection.innerHTML = `
             <div class="container" style="position: relative;">
+              ${hasMultiple ? `<button type="button" class="slider-arrow slider-arrow--prev" onclick="stepSlide(-1)" aria-label="Önceki içerik">‹</button>` : ''}
               <div class="slider-container" id="sliderTrack">
                 ${slidesHtml}
               </div>
-              ${heroContent.length > 1 ? `<div class="slider-dots">${dotsHtml}</div>` : ''}
+              ${hasMultiple ? `<button type="button" class="slider-arrow slider-arrow--next" onclick="stepSlide(1)" aria-label="Sonraki içerik">›</button>` : ''}
+              ${hasMultiple ? `<div class="slider-dots">${dotsHtml}</div>` : ''}
             </div>
           `;
 
           const track = document.getElementById('sliderTrack');
           const dots = document.querySelectorAll('.dot');
-
-          track.addEventListener('scroll', () => {
-            const scrollPos = track.scrollLeft;
-            const slideWidth = track.offsetWidth;
-            const activeIndex = Math.round(scrollPos / slideWidth);
-            dots.forEach((dot, i) => dot.classList.toggle('active', i === activeIndex));
-          });
-
-          window.goToSlide = (index) => {
-            track.scrollTo({ left: track.offsetWidth * index, behavior: 'smooth' });
-          };
-
           let currentSlide = 0;
           let slideInterval;
 
           function startAutoPlay() {
-            if (heroContent.length <= 1) return;
+            if (!hasMultiple) return;
+            clearInterval(slideInterval);
             slideInterval = setInterval(() => {
               currentSlide = (currentSlide + 1) % heroContent.length;
               window.goToSlide(currentSlide);
             }, 5000);
           }
+
+          track.addEventListener('scroll', () => {
+            if (!track.offsetWidth) return;
+            const activeIndex = Math.round(track.scrollLeft / track.offsetWidth);
+            currentSlide = activeIndex;
+            dots.forEach((dot, i) => dot.classList.toggle('active', i === activeIndex));
+          });
+
+          window.goToSlide = (index) => {
+            currentSlide = index;
+            track.scrollTo({ left: track.offsetWidth * index, behavior: 'smooth' });
+          };
+
+          window.stepSlide = (dir) => {
+            currentSlide = (currentSlide + dir + heroContent.length) % heroContent.length;
+            window.goToSlide(currentSlide);
+            startAutoPlay();
+          };
 
           track.addEventListener('touchstart', () => clearInterval(slideInterval));
           track.addEventListener('mouseenter', () => clearInterval(slideInterval));
