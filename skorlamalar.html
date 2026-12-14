@@ -41,7 +41,6 @@
       align-self: flex-start;
     }
 
-    /* Tek satır kompakt üst bar */
     .score-toolbar {
       position: relative;
       z-index: 30;
@@ -90,7 +89,6 @@
       color: var(--muted);
     }
 
-    /* Açılır skor değiştirme menüsü */
     .score-switcher {
       position: relative;
     }
@@ -389,6 +387,23 @@
         });
       }
 
+      function updateBrowserUrl(aracKey, subKey) {
+        try {
+          const url = new URL(window.location.href);
+          if (aracKey) url.searchParams.set('arac', aracKey);
+          else url.searchParams.delete('arac');
+          if (subKey) url.searchParams.set('skor', subKey);
+          else url.searchParams.delete('skor');
+          window.history.replaceState(null, '', url.toString());
+        } catch (e) {}
+      }
+
+      window.syncSubScore = function (subId) {
+        if (!activeItem || activeItem.id !== 'klinik') return;
+        updateBrowserUrl('klinik', subId || null);
+        extBtn.href = subId ? (activeItem.src + '?s=' + encodeURIComponent(subId)) : activeItem.src;
+      };
+
       function toggleMenu(forceState) {
         const shouldOpen = typeof forceState === 'boolean' ? forceState : menuContainer.hidden;
         menuContainer.hidden = !shouldOpen;
@@ -407,7 +422,7 @@
             '<h2 class="card__title" style="font-size: 1.35rem;">' + escHtml(item.title) + '</h2>' +
             '<p class="card__text">' + escHtml(item.desc) + '</p>' +
             '<button type="button" class="btn btn--primary score-card__btn" data-open-score="' + escHtml(item.id) + '">' +
-              'Aç' +
+              'Aracı Aç' +
             '</button>';
           cardsContainer.appendChild(card);
 
@@ -441,7 +456,7 @@
         }
       }
 
-      async function openScore(key) {
+      async function openScore(key, subKey) {
         const item = allScores.find(function (s) { return s.id === key; });
         if (!item) return;
 
@@ -449,6 +464,8 @@
         activeNameEl.textContent = item.title;
         toggleMenu(false);
         renderUI(key);
+
+        updateBrowserUrl(item.id, (item.id === 'klinik' && subKey) ? subKey : null);
 
         introEl.hidden = true;
         workspaceEl.hidden = false;
@@ -464,11 +481,14 @@
         frameEl.style.height = '760px';
 
         if (item.src) {
+          const targetSrc = (item.id === 'klinik' && subKey)
+            ? (item.src + '?s=' + encodeURIComponent(subKey))
+            : item.src;
           loadingEl.hidden = true;
           frameEl.hidden = false;
           frameEl.removeAttribute('srcdoc');
-          frameEl.src = item.src;
-          extBtn.href = item.src;
+          frameEl.src = targetSrc;
+          extBtn.href = targetSrc;
         } else {
           loadingEl.hidden = false;
           frameEl.hidden = true;
@@ -507,6 +527,7 @@
           activeBlobUrl = null;
         }
         activeItem = null;
+        updateBrowserUrl(null, null);
         toggleMenu(false);
         renderUI(null);
         frameEl.removeAttribute('srcdoc');
@@ -557,8 +578,9 @@
 
       const params = new URLSearchParams(window.location.search);
       const initial = params.get('arac');
+      const initialSub = params.get('skor');
       if (initial && allScores.some(function (s) { return s.id === initial; })) {
-        openScore(initial);
+        openScore(initial, initialSub);
       }
 
       fetch(SB_URL + '/rest/v1/custom_scores?select=id,tag,title,description&order=created_at.asc', {
@@ -580,7 +602,7 @@
           renderUI(activeItem ? activeItem.id : null);
 
           if (!activeItem && initial && allScores.some(function (s) { return s.id === initial; })) {
-            openScore(initial);
+            openScore(initial, initialSub);
           }
         })
         .catch(function () {});
