@@ -368,6 +368,8 @@
       let activeItem = null;
       let activeBlobUrl = null;
       let resizeObserver = null;
+      let subWatchTimer = null;
+      let lastWatchedSub = undefined;
 
       const cardsContainer = document.getElementById('score-cards');
       const menuContainer = document.getElementById('score-menu');
@@ -398,11 +400,53 @@
         } catch (e) {}
       }
 
-      window.syncSubScore = function (subId) {
+      function readIframeSubId() {
+        try {
+          const loc = frameEl.contentWindow && frameEl.contentWindow.location;
+          if (!loc || loc.href === 'about:blank') return null;
+          let s = new URLSearchParams(loc.search).get('s');
+          if (!s && loc.hash && loc.hash.indexOf('c=') >= 0) {
+            s = new URLSearchParams(loc.hash.slice(1)).get('c');
+          }
+          return s || null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function applySubScore(subId) {
         if (!activeItem || activeItem.id !== 'klinik') return;
-        updateBrowserUrl('klinik', subId || null);
-        extBtn.href = subId ? (activeItem.src + '?s=' + encodeURIComponent(subId)) : activeItem.src;
+        lastWatchedSub = subId || null;
+        updateBrowserUrl('klinik', lastWatchedSub);
+        extBtn.href = lastWatchedSub
+          ? (activeItem.src + '?s=' + encodeURIComponent(lastWatchedSub))
+          : activeItem.src;
+      }
+
+      window.syncSubScore = function (subId) {
+        applySubScore(subId);
       };
+
+      function stopSubWatcher() {
+        if (subWatchTimer) {
+          clearInterval(subWatchTimer);
+          subWatchTimer = null;
+        }
+        lastWatchedSub = undefined;
+      }
+
+      function startSubWatcher() {
+        stopSubWatcher();
+        if (!activeItem || activeItem.id !== 'klinik') return;
+        lastWatchedSub = readIframeSubId();
+        applySubScore(lastWatchedSub);
+        subWatchTimer = setInterval(function () {
+          const curSub = readIframeSubId();
+          if (curSub !== lastWatchedSub) {
+            applySubScore(curSub);
+          }
+        }, 300);
+      }
 
       function toggleMenu(forceState) {
         const shouldOpen = typeof forceState === 'boolean' ? forceState : menuContainer.hidden;
@@ -460,6 +504,7 @@
         const item = allScores.find(function (s) { return s.id === key; });
         if (!item) return;
 
+        stopSubWatcher();
         activeItem = item;
         activeNameEl.textContent = item.title;
         toggleMenu(false);
@@ -518,6 +563,7 @@
       }
 
       function closeScore() {
+        stopSubWatcher();
         if (resizeObserver) {
           resizeObserver.disconnect();
           resizeObserver = null;
@@ -542,6 +588,7 @@
       frameEl.addEventListener('load', function () {
         if (!frameEl.hasAttribute('srcdoc') && frameEl.getAttribute('src') === 'about:blank') return;
         syncIframeHeight();
+        startSubWatcher();
         try {
           const doc = frameEl.contentWindow.document;
           if (window.ResizeObserver && doc.body) {
