@@ -797,9 +797,10 @@ textarea.form-control { resize: vertical; min-height: 120px; }
 
 .slide-image {
   width: 100%;
-  max-width: 300px;
-  aspect-ratio: 4/3;
-  object-fit: cover;
+  max-width: 360px;
+  aspect-ratio: 16/10;
+  object-fit: contain;
+  background: #ffffff;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
 }
