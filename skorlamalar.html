@@ -552,7 +552,7 @@
               });
               const rows = await res.json();
               if (!rows || !rows[0] || !rows[0].html_content) throw new Error('HTML içeriği bulunamadı.');
-              item.htmlContent = rows[0].html_content;
+              item.htmlContent = rows[0].html_content.replace(/<base\b[^>]*>/gi, '');
             }
             const blob = new Blob([item.htmlContent], { type: 'text/html;charset=utf-8' });
             activeBlobUrl = URL.createObjectURL(blob);
@@ -599,6 +599,16 @@
         startSubWatcher();
         try {
           const doc = frameEl.contentWindow.document;
+          if (doc && activeItem && !activeItem.src && !doc.__hashPatched) {
+            doc.__hashPatched = true;
+            doc.addEventListener('click', function (ev) {
+              const link = ev.target && ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
+              if (link) {
+                ev.preventDefault();
+                frameEl.contentWindow.location.hash = link.getAttribute('href');
+              }
+            });
+          }
           if (window.ResizeObserver && doc.body) {
             if (resizeObserver) resizeObserver.disconnect();
             resizeObserver = new ResizeObserver(syncIframeHeight);
