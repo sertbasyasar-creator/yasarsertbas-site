@@ -558,8 +558,8 @@
             activeBlobUrl = URL.createObjectURL(blob);
             extBtn.href = activeBlobUrl;
 
-            frameEl.removeAttribute('src');
-            frameEl.srcdoc = item.htmlContent;
+            frameEl.removeAttribute('srcdoc');
+            frameEl.src = activeBlobUrl;
             loadingEl.hidden = true;
             frameEl.hidden = false;
           } catch (err) {
@@ -576,6 +576,8 @@
           resizeObserver.disconnect();
           resizeObserver = null;
         }
+        frameEl.removeAttribute('srcdoc');
+        frameEl.src = 'about:blank';
         if (activeBlobUrl) {
           URL.revokeObjectURL(activeBlobUrl);
           activeBlobUrl = null;
@@ -584,8 +586,6 @@
         updateBrowserUrl(null, null);
         toggleMenu(false);
         renderUI(null);
-        frameEl.removeAttribute('srcdoc');
-        frameEl.src = 'about:blank';
         loadingEl.hidden = true;
         frameEl.hidden = false;
         workspaceEl.hidden = true;
